@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "decisionId": "OD-20261128-003",
+  "title": "V554 PAPER — réparation intégrité des positions et reprise",
+  "createdAtUtc": "2026-11-28T20:42:08+00:00",
+  "authorization": "Signalement de panne du moteur PAPER actif ; correction technique sans changement de stratégie",
+  "reference": "OD-20261128-002 ; incident 18h45",
+  "recordPolicy": "IMMUTABLE_ORIGINALS_ADD_EVENTS_AND_NEW_DECISION_FOR_CHANGES",
+  "files": {
+    "01-demande-utilisateur-integrale.txt": {
+      "sha256": "74e59f6bdd1c71fe276fde02ff02f30c7e1ddfa019a66c6f324306af206e4f77",
+      "bytes": 277
+    },
+    "02-prompt-operationnel-integral.txt": {
+      "sha256": "a42c1fa3a5e974bf41223e09cec58bd313fba84fd44f6f014fbb68e2230943d8",
+      "bytes": 955
+    },
+    "03-origine-et-justification.md": {
+      "sha256": "4ce56fd0a747dcd14be09158e7e24d599ce860a368b3513f39e0981e983ea686",
+      "bytes": 638
+    }
+  }
+}

@@ -50,8 +50,16 @@ function fromV553(old,market,manifest){
  return verify(s);
 }
 function step(s,m,opts){
- const r=A.stepCore(s,m,{...opts,variant:'TRAJECTORY',early:true},verify);
- if(r.trade){s.newPolicyClosed++;s.newPolicyNetUsd=round(s.newPolicyNetUsd+r.trade.netPnlUsd);}
+ // Validate an account transition before committing it. Market memory is
+ // independent and read-only to stepCore; copy only mutable ledger branches.
+ // A rejected position/transition must never poison the live account.
+ verify(s);
+ const next={...s,position:s.position?{...s.position}:null,history:s.history.slice(),
+  usedInitiatives:Object.fromEntries(Object.entries(s.usedInitiatives).map(([k,v])=>[k,{...v}]))};
+ const r=A.stepCore(next,m,{...opts,variant:'TRAJECTORY',early:true},verify);
+ if(r.trade){next.newPolicyClosed++;next.newPolicyNetUsd=round(next.newPolicyNetUsd+r.trade.netPnlUsd);}
+ verify(next);
+ Object.assign(s,next);
  return r;
 }
 function summary(s){

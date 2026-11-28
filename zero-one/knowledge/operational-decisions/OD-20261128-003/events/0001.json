@@ -1,0 +1,8 @@
+{
+  "sequence": 1,
+  "recordedAtUtc": "2026-11-28T20:43:40+00:00",
+  "status": "IMPLEMENTE",
+  "description": "Champ notionalUsd ajouté au constructeur de position, transition PAPER validée avant application",
+  "evidence": "modules/v554/account.js et paper.js ; aucun changement de stratégie",
+  "previousEventSha256": null
+}

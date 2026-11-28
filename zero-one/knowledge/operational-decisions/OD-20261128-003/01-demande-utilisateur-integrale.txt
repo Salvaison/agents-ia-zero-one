@@ -1,0 +1,4 @@
+"**V5.5.4 · PAPER AUTONOME ACTIF**1 clôtures V554 · net depuis passation -4.0 $ · equity 673.2 $ · 192 clôtures historiques
+**SOURCE NON RÉCENTE · vérifier la collecte**
+**DÉCISION V554** EXIT_LONG · V554_REAL_CROSS_ADVERSE_TRANSLATED · 18:45:10
+**POSITION** FLAT"

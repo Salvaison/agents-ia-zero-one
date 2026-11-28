@@ -1,0 +1,8 @@
+{
+  "sequence": 3,
+  "recordedAtUtc": "2026-11-28T20:43:40+00:00",
+  "status": "MIS_EN_SERVICE",
+  "description": "V554 PAPER seul redémarré 21h42, ledger FLAT intact, données récentes",
+  "evidence": "PID 1771319 ; equity 673,2185 ; #193 ; zéro erreur nouvelle au contrôle ; autres PID inchangés",
+  "previousEventSha256": "f6cab2eb0a004c33b3eada8bb46e44693486ee2a64622bb0ba52a520ddf1852b"
+}

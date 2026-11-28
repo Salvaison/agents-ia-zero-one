@@ -35,7 +35,7 @@ function stepCore(a,m,{ts,price,fresh,healthy,bars={},variant='TRAJECTORY',early
   if(decision.action.startsWith('ENTER_')){
    const direction=decision.action==='ENTER_LONG'?'long':'short',fee=NOTIONAL*TAKER;
    let defense=D.initialDefense(bars['3m'],m.asOf,direction==='long'?'UP':'DN');if(defense&&sg(direction)*(price-defense.level)<=0)defense=null;
-   a.position={direction,entryAt:ts,entryPrice:price,lastPrice:price,entryFeeUsd:fee,initiativeId:decision.initiativeId,
+   a.position={direction,entryAt:ts,entryPrice:price,lastPrice:price,entryFeeUsd:fee,notionalUsd:NOTIONAL,initiativeId:decision.initiativeId,
     entryPolicyVersion:D.VERSION,entryContext:JSON.parse(JSON.stringify(decision)),defense,mfePriceUsd:0,maePriceUsd:0,lastNetPnlUsd:-2*fee};
    a.usedInitiatives[decision.initiativeId]={at:ts,proofId:decision.proofId,price};
    const keys=Object.keys(a.usedInitiatives);for(const k of keys.slice(0,Math.max(0,keys.length-400)))delete a.usedInitiatives[k];
