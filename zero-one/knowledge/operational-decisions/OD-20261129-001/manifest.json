@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "decisionId": "OD-20261129-001",
+  "title": "V554 — structure contestée, conservation et MA3 en SHADOW",
+  "createdAtUtc": "2026-11-29T14:37:19+00:00",
+  "authorization": "Accord sur axes de recherche et meilleure prise en compte MA3 ; expérimentation non autoritaire",
+  "reference": "BOONOLAB_V554_PREMIERS_TRADES_194_204_CHURN_TRAJECTOIRE_2026-11-29.md",
+  "recordPolicy": "IMMUTABLE_ORIGINALS_ADD_EVENTS_AND_NEW_DECISION_FOR_CHANGES",
+  "files": {
+    "01-demande-utilisateur-integrale.txt": {
+      "sha256": "6df9890e6e9ade0d726b8927e269b02f3f91f21c7210451c9da970702a1ca61e",
+      "bytes": 306
+    },
+    "02-prompt-operationnel-integral.txt": {
+      "sha256": "fb3621321a8806007dca016ff3dc7a4aaf5dab55daaa12467b46db430c2d209f",
+      "bytes": 1392
+    },
+    "03-origine-et-justification.md": {
+      "sha256": "9ca74d6d97ed9725a25a3e9f99ec8565f6d32f19eee1649cc00fa7fa444b6335",
+      "bytes": 677
+    }
+  }
+}

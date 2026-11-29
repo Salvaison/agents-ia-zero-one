@@ -1,0 +1,8 @@
+{
+  "sequence": 1,
+  "recordedAtUtc": "2026-11-29T14:47:15+00:00",
+  "status": "IMPLEMENTE",
+  "description": "Mémoire persistante du territoire contesté, amplitude précédente, MA3 et quatre comptes sampled-price",
+  "evidence": "modules/v554/structure-shadow{,-runner}.js",
+  "previousEventSha256": null
+}

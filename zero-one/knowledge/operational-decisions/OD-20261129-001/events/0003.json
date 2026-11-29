@@ -1,0 +1,8 @@
+{
+  "sequence": 3,
+  "recordedAtUtc": "2026-11-29T14:47:16+00:00",
+  "status": "MIS_EN_SERVICE",
+  "description": "SHADOW structure/MA3 actif non autoritaire ; moteurs et comparateurs inchangés",
+  "evidence": "PM2 boono-v554-structure-shadow PID 1849024 ; 29/11 15:45 CET ; comptes séparés",
+  "previousEventSha256": "8c102bfbd8df77355ebbd54eb0a8ea48ed95cf58d4572a9d31caf28a3031e23d"
+}

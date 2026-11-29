@@ -1,0 +1,8 @@
+{
+  "sequence": 2,
+  "recordedAtUtc": "2026-11-29T14:47:16+00:00",
+  "status": "TESTE",
+  "description": "29/29 tests V554 ; replay séquentiel 2058 observations, contrôle 11 clôtures +3,4275 et combinaison 7 +16,6723 ; latent et contre-exemples documentés",
+  "evidence": "zero-one/data/research-briefs/v554-structure-20261129/",
+  "previousEventSha256": "5cb467074140785fa023e2194af9162dcdd5840d7b388fbf3699f80a7fbfc3b5"
+}

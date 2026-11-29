@@ -1,0 +1,3 @@
+# Origine
+
+29 novembre 2026. Suite à BOONOLAB_V554_PREMIERS_TRADES_194_204_CHURN_TRAJECTOIRE_2026-11-29.md. Accord sur sélectivité, amplitude, anciennes structures, conservation du terrain, prise en compte MA3. Les passages #195/196 échouent après franchissements locaux, #198/199 restent dans structure plus large, #200 ne dispose que de 18 BTC$ MFE. #202 vrai transfert après crête +78 ; #203 contre-exemple à veto MA3. Le précédent audit recommande replay et SHADOW avant adoption. L'accord ne fixe aucun seuil nouveau ni substitution active ; l'assistant choisit donc une expérience parallèle non autoritaire. Le compte PAPER et ses sorties restent inchangés.
