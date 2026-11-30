@@ -1,0 +1,8 @@
+{
+  "sequence": 3,
+  "recordedAtUtc": "2026-11-30T14:47:34+00:00",
+  "status": "MIS_EN_SERVICE",
+  "description": "Watch et TV affichent V555 ; moteurs et SHADOWS non redémarrés",
+  "evidence": "15:46:36 CET ; PID PAPER 1949174 / 1709411 ; backup OVH OD-20261130-002",
+  "previousEventSha256": "b6666b832af3afdf2e211475a50bd174412db96105444a451ad5aaad2ba06e04"
+}

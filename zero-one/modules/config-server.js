@@ -770,9 +770,13 @@ app.get('/api/v554-paper',requireAuth,(req,res)=>{
      view.brokerOrdersEnabled!==false||view.version!==state.version||view.policyVersion!==state.policyVersion||
      view.startedAt!==state.startedAt||view.asOf!==state.lastObservationAt||state.migratedFrom?.engine!=='V553')
    throw Error('V554_PAPER_LEDGER_CONTRACT_UNTRUSTED');
+  const generation=state.admissionPolicyVersion==='v554-territory-ma3-v0.2'?'V555':'V554';
+  const generationTrades=(state.history||[]).filter(t=>t.exitAdmissionPolicyVersion===state.admissionPolicyVersion&&generation==='V555');
+  const generationCompleted=generation==='V555'?generationTrades.length:Number(state.newPolicyClosed||0);
+  const generationNetUsd=generation==='V555'?generationTrades.reduce((n,t)=>n+Number(t.netPnlUsd||0),0):Number(state.newPolicyNetUsd||0);
   const age=Date.now()-Number(state.lastObservationAt||0),marketAge=Date.now()-Number(view.marketSourceAt||0);
   res.set('Cache-Control','private,no-store');
-  sendUiJson(req,res,{...view,ledgerVersion:state.version,ageMs:age,marketAgeMs:marketAge,
+  sendUiJson(req,res,{...view,generation,generationCompleted,generationNetUsd,ledgerVersion:state.version,ageMs:age,marketAgeMs:marketAge,
    status:age>=0&&age<=95000&&marketAge>=0&&marketAge<=95000?'PAPER_RECENT':'PAPER_SOURCE_STALE'});
  }catch(e){res.status(503).json({error:'V554 PAPER indisponible',detail:e.message});}
 });
@@ -848,6 +852,7 @@ function compactPaperTrade(t,engine){
   feesUsd:Number(t.feesUsd),mfePriceUsd:Number(t.mfePriceUsd),
   maePriceUsd:Number(t.maePriceUsd),exitReason:String(t.exitReason||'PAPER_EXIT'),
   entryHypothesis:t.entryContext&&t.entryContext.phase||t.entryReason||null,
+  admissionPolicyVersion:t.admissionPolicyVersion||null,exitAdmissionPolicyVersion:t.exitAdmissionPolicyVersion||null,
   entryPolicyVersion:engine==='v52'?
     t.entryPolicyVersion||'v5.2-structural-decision-paper-v0.1':
     t.entryPolicyVersion||t.policyVersion||t.engine||null,
@@ -862,7 +867,7 @@ function paperHistoryView(kind){
  const open=p?{engine:kind,status:'OPEN',tradeNo:Number(s.completed||0)+1,
   direction:p.direction,entryAt:Number(p.entryAt),entryPrice:Number(p.entryPrice),
   lastPrice:Number(p.lastPrice),lastNetPnlUsd:Number(p.lastNetPnlUsd),
-  entryPolicyVersion:p.entryPolicyVersion||null,
+  entryPolicyVersion:p.entryPolicyVersion||null,admissionPolicyVersion:p.admissionPolicyVersion||null,
   invalidationPrice:p.invalidationPrice||null,
   mfePriceUsd:p.metrics&&p.metrics.mfeUsd||p.mfePriceUsd||0,
   maePriceUsd:p.metrics&&p.metrics.maeUsd||p.maePriceUsd||0}:null;
@@ -870,6 +875,7 @@ function paperHistoryView(kind){
  const wins=currentOnly?sourceTrades.filter(t=>t.netPnlUsd>0).length:
    Number(s.wins||0);
  return {engine:kind,version:s.version,engineVersion:s.engine||null,
+  generation:kind==='v554'&&s.admissionPolicyVersion==='v554-territory-ma3-v0.2'?'V555':null,
   startedAt:s.startedAt,updatedAt:s.lastObservationAt,
   completed:currentOnly?Number(s.newPolicyClosed||0):Number(s.completed||0),
   wins,losses:currentOnly?sourceTrades.length-wins:Number(s.losses||0),
@@ -973,7 +979,7 @@ function waveUiComparePaperTrades(startTs,endTs) {
    if(!Number.isFinite(entryTs)||!Number.isFinite(exitTs)||entryTs>endTs||exitTs<startTs)continue;
    out.push({source,trade:Number(t.tradeNo),entryTs,exitTs,
      entryPrice:Number(t.entryPrice),exitPrice:Number(t.exitPrice),
-     policyVersion:t.entryPolicyVersion||t.policyVersion||t.engine||null,
+     policyVersion:t.entryPolicyVersion||t.policyVersion||t.engine||null,admissionPolicyVersion:t.admissionPolicyVersion||null,exitAdmissionPolicyVersion:t.exitAdmissionPolicyVersion||null,
      direction:t.direction,netPnlUsd:Number(t.netPnlUsd),
      exitReason:String(t.exitReason||'PAPER_EXIT').slice(0,120),open:false});
   }
@@ -984,7 +990,7 @@ function waveUiComparePaperTrades(startTs,endTs) {
    if(Number.isFinite(entryTs)&&entryTs<=endTs)
     out.push({source,trade:Number(s.completed||0)+1,entryTs,exitTs:null,
       entryPrice:Number(t.entryPrice),exitPrice:null,direction:t.direction,
-      policyVersion:t.entryPolicyVersion||t.engine||null,
+      policyVersion:t.entryPolicyVersion||t.engine||null,admissionPolicyVersion:t.admissionPolicyVersion||null,
       netPnlUsd:Number(t.lastNetPnlUsd)||0,exitReason:null,open:true});
   }
  }
@@ -3863,7 +3869,7 @@ app.get('/', requireAuth, (req, res) => {
 <span class="tab" data-tab2="boono">BOONO</span>
 </div>
 <div class="tab-panel active" id="tab2-statev2">
-<div class="v5-observer">ÉTAT VIVANT · V5.5.4 PAPER ACTIF · V5.4.3 COMPARATEUR — chargement…</div>
+<div class="v5-observer">ÉTAT VIVANT · V5.5.5 PAPER ACTIF · V5.4.3 COMPARATEUR — chargement…</div>
 </div>
 <div class="tab-panel" id="tab2-historyv2">
 <div id="paperHistoryPanel">Chargement de l’historique PAPER…</div>
@@ -4643,7 +4649,7 @@ function waveRenderTradePanel() {
   const el=document.getElementById('waveTradePanel'); if(!el)return;
   const t=waveSelectedTradeSpan();
   if(!t){
-    el.innerHTML='<span class="muted">Simulations comparées · <b style="color:#1969a0">bleu V5.5.4</b> · <b style="color:#9c1f6f">rose V5.4.3 / archives V5.2–V5.4.2</b>. Toucher la bande supérieure V5.5.4 ou inférieure V5.4.3 pour lire le trade.</span>';
+    el.innerHTML='<span class="muted">Simulations comparées · <b style="color:#1969a0">bleu V5.5.5 / historique V5.5.4</b> · <b style="color:#9c1f6f">rose V5.4.3 / archives V5.2–V5.4.2</b>. Toucher la bande supérieure V5.5.5 ou inférieure V5.4.3 pour lire le trade.</span>';
     return;
   }
   if(['V52_PAPER','V554_PAPER','V493_PAPER'].includes(t.source)){
@@ -4678,6 +4684,7 @@ function waveCloseTradeReport() {
 // Resolve the policy that ACTUALLY opened a trade, not the current ledger
 // version. Old V5/V493 trades keep their historical names in every report.
 function paperTradeVersion(kind,trade){
+ if(kind==='v554'&&trade?.admissionPolicyVersion==='v554-territory-ma3-v0.2')return 'V5.5.5';
  const policy=String(trade?.entryPolicyVersion||trade?.policyVersion||
    trade?.engine||'').toLowerCase();
  const found=policy.match(/v([0-9]+(?:[.][0-9]+){1,2})/);
@@ -4747,8 +4754,8 @@ function renderPaperTradeReport(data){
  }
  if(data.engine==='v554'){
   const h=ec.hypothesis||{},ev=h.evidence||{},h1=h.higher1h||{};
-  html+=value('V554 · LIGNÉE ET TRAJECTOIRE',
-   'Entrée '+safe(t.entryPolicyVersion||t.policyVersion)+' · sortie '+safe(t.exitPolicyVersion||'—')+
+  html+=value('LIGNÉE V554 / V555 · TRAJECTOIRE',
+   'Entrée '+safe(t.admissionPolicyVersion==='v554-territory-ma3-v0.2'?'V5.5.5':t.entryPolicyVersion||t.policyVersion)+' · sortie '+safe(t.exitAdmissionPolicyVersion==='v554-territory-ma3-v0.2'?'V5.5.5':t.exitPolicyVersion||'—')+
    ' · position héritée '+safe(t.inheritedFrom||t.sourceEngine||'non'));
   html+=value('INITIATIVE / SYNCHRONISATION',
    safe(h.initiativeId||t.initiativeId)+' · '+safe(h.state)+' · '+safe(h.reason)+
@@ -8506,11 +8513,12 @@ async function loadV554PaperPanel(){
    ' · Cross '+f(x?.crossAgeMin)+' min / '+f(x?.crossTravel)+' $'+
    ' · preuve '+txt(x?.evidence?.proof?.kind)+' @ '+f(x?.evidence?.proof?.level)+' · rang '+f(x?.rangeRank===null||x?.rangeRank===undefined?null:x.rangeRank*100)+' %</div>';
   const hi=h.UP?.higher1h||{},h4=h.UP?.higher4h||{};
-  el.innerHTML='<div class="v52-strip"><b>V5.5.4 · PAPER AUTONOME ACTIF</b><span>'+
-   Number(d.newPolicyClosed||0)+' clôtures V554 · net depuis passation '+f(d.newPolicyNetUsd)+' $ · equity '+f(d.equityUsd)+' $ · '+
-   Number(d.pre554Completed||0)+' clôtures historiques</span></div>'+
+  const gen=d.generation==='V555'?'V5.5.5':'V5.5.4';
+  el.innerHTML='<div class="v52-strip"><b>'+gen+' · PAPER AUTONOME ACTIF</b><span>'+
+   Number(d.generationCompleted??d.newPolicyClosed??0)+' clôtures sous '+gen+' · net '+f(d.generationNetUsd??d.newPolicyNetUsd)+' $ · equity '+f(d.equityUsd)+' $ · '+
+   Number(d.completed||0)+' clôtures de la lignée</span></div>'+
    (d.status!=='PAPER_RECENT'?'<div class="v5-row v5-warn">SOURCE NON RÉCENTE · vérifier la collecte</div>':'')+
-   '<div class="v5-row"><b>DÉCISION V554</b> '+txt(d.latestDecision?.action)+' · '+txt(d.latestDecision?.reason)+' · '+v5Time(d.asOf)+'</div>'+
+   '<div class="v5-row"><b>DÉCISION '+gen+'</b> '+txt(d.latestDecision?.action)+' · '+txt(d.latestDecision?.reason)+' · '+v5Time(d.asOf)+'</div>'+
    '<div class="v5-row"><b>POSITION</b> '+(p?txt(p.direction?.toUpperCase())+' depuis '+v5Time(p.entryAt)+' @ '+f(p.entryPrice)+' $ · latent '+f(p.lastNetPnlUsd)+' $ · MFE/MAE '+f(p.mfePriceUsd)+' / '+f(p.maePriceUsd)+(p.inheritedFrom?' · héritée '+txt(p.inheritedFrom):''):'FLAT')+'</div>'+
    '<div class="v5-row"><b>MCB15</b> LBW '+f(g.L)+' / BW '+f(g.B)+' · écart '+f(g.G)+' · Cross réel '+txt(c.direction)+' '+v5Time(c.sourceAt)+' · E15 '+txt(parent.direction)+' '+v5Time(parent.knownAt)+'</div>'+
    '<div class="v5-row"><b>TRAJECTOIRE 1H</b> LBW '+f(hi.L)+' BW '+f(hi.B)+' · ΔLBW '+f(hi.dL)+' / Δécart '+f(hi.dGap)+' · E1 '+txt(hi.native)+' · '+txt(hi.state)+' (lecture UP) · 4h E4 '+txt(h4.native)+'</div>'+
@@ -8518,7 +8526,7 @@ async function loadV554PaperPanel(){
    '<div class="v5-row"><b>SYNCHRONISATION</b> '+txt(m.status)+' · '+txt(m.reason)+' · '+(m.suspension?'range figé '+f(m.suspension.range?.low)+'–'+f(m.suspension.range?.high)+' $ BTC':'observation de la trajectoire')+'</div>'+
    '<div class="v5-row"><b>CONVERSION</b> PM Live '+f(g.conversion?.pmLive)+' · PM3 '+f(g.conversion?.pm3)+' · MF15 '+f(g.conversion?.mf15)+' · '+txt(h.UP?.conversionQuality)+'</div>'+
    '<div class="v52-muted">V553 artefact figé. Trajectory Memory indépendante des trades. Aucun gain-floor ; hard risk 500 $ BTC. PAPER uniquement.</div>';
- }catch(err){el.textContent='V554 PAPER · source indisponible : '+err.message}
+ }catch(err){el.textContent='V555 PAPER · source indisponible : '+err.message}
  finally{v554PaperPending=false;}
 }
 // V552: own independent PAPER replacement of now-retired V55 artifact.
@@ -8678,7 +8686,7 @@ setInterval(loadV5StructureLive,30000);
 let paperHistoryPending=false;
 function renderPaperHistoryGroup(x,kind){
  const data=x||{},isV52=kind==='v52';
- const name=isV52?'V5.4.3':kind==='v554'?'V5.5.4':kind==='v553'?'V5.5.3 ARTÉFACT':kind==='v552'?'V5.5.2 ARCHIVÉ':
+ const name=isV52?'V5.4.3':kind==='v554'?(data.generation==='V555'?'V5.5.5 / historique V5.5.4':'V5.5.4'):kind==='v553'?'V5.5.3 ARTÉFACT':kind==='v552'?'V5.5.2 ARCHIVÉ':
   kind==='v551'?'V5.5.1 ARCHIVÉ':
   kind==='v55'?'V5.5 ARCHIVÉ':'V4.9.4 ARCHIVÉ',
    color=isV52?'#9c1f6f':'#1969a0';
@@ -8826,10 +8834,10 @@ async function loadTrades() {
        !stateEl.querySelector('#v554-paper-details')||
        !stateEl.querySelector('#v5-structure-details'))
     stateEl.innerHTML =
-      '<div class="v5-observer" style="padding:7px 10px;font-weight:800;">ÉTAT VIVANT · V5.5.4 PAPER · V5.4.3 COMPARATEUR</div>'+
+      '<div class="v5-observer" style="padding:7px 10px;font-weight:800;">ÉTAT VIVANT · V5.5.5 PAPER · V5.4.3 COMPARATEUR</div>'+
       '<details id="v554-paper-details" class="v5-observer" '+(v554WasOpen?'open':'')+'>'+
-        '<summary style="cursor:pointer;font-weight:800;">V5.5.4 · DÉCISION ACTIVE · TRAJECTOIRE / SYNCHRONISATION / 1H</summary>'+
-        '<div id="v554-paper-live">V5.5.4 PAPER · lecture de la trajectoire…</div></details>'+
+        '<summary style="cursor:pointer;font-weight:800;">V5.5.5 · DÉCISION ACTIVE · TERRITORY / MA3 / TRAJECTOIRE</summary>'+
+        '<div id="v554-paper-live">V5.5.5 PAPER · lecture de la trajectoire…</div></details>'+
       '<div id="v52-live" class="v5-observer v52-main">V5.4.3 · COMPARATEUR PAPER · lecture MCB indépendante…</div>'+
       '<details id="v552-paper-archive" class="v5-observer" '+(v552WasOpen?'open':'')+'>'+
         '<summary style="cursor:pointer;font-weight:800;">ARCHIVE V5.5.2 · MOTEUR ARRÊTÉ · COMPTE TRANSFÉRÉ À V553</summary>'+

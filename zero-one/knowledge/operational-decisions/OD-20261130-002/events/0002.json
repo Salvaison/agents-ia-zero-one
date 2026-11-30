@@ -1,0 +1,8 @@
+{
+  "sequence": 2,
+  "recordedAtUtc": "2026-11-30T14:47:34+00:00",
+  "status": "TESTE",
+  "description": "37/37 tests V554, syntaxe et génération réelle vérifiées",
+  "evidence": "/tmp/v555-naming-tests.log ; snapshot 3090 et 3091 V555 DATA_RECENT",
+  "previousEventSha256": "2b1a4b4387b9b10ef2c35e821ff197ef7756f233e6e4ae948ebdad55441d69f0"
+}

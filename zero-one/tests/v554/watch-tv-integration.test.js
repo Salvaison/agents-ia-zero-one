@@ -12,6 +12,11 @@ test('Watch client compiled; V554 active, V553 archive, V543 comparator',()=>{
  assert.ok(js.includes("renderPaperHistoryGroup(d.v553,'v553')"));
  assert.ok(js.includes('paperV553Archive'));
  assert.ok(js.includes('TRAJECTOIRE 1H'));
+ assert.ok(js.includes("V5.5.5 · DÉCISION ACTIVE · TERRITORY / MA3 / TRAJECTOIRE"));
+ const begin=js.indexOf('function paperTradeVersion('),end=js.indexOf('// Dedicated PAPER reports:',begin);
+ const version=vm.runInNewContext(js.slice(begin,end)+'\npaperTradeVersion');
+ assert.equal(version('v554',{entryPolicyVersion:'v5.5.4-trajectory-synchronisation-shadow-v1'}),'V5.5.4');
+ assert.equal(version('v554',{entryPolicyVersion:'v5.5.4-trajectory-synchronisation-shadow-v1',admissionPolicyVersion:'v554-territory-ma3-v0.2'}),'V5.5.5');
  assert.ok(js.includes("String(waveSelectedTradeId).startsWith('V554:')"));
  assert.ok(js.includes('V554|V553|V552'));
  assert.ok(!js.includes('function loadV553PaperPanel()'));
@@ -26,6 +31,10 @@ test('authenticated V554 and retired V553 routes enforce identity, fresh market 
  vm.runInNewContext(server.slice(begin,end),{app:{get:(n,auth,f)=>routes[n]=f},requireAuth:()=>{},fs:proxyFs,path,__dirname:path.join(ROOT,'modules'),Date,Number,JSON,Error,sendUiJson:(_req,res,data)=>{res.data=data;}});
  const response=()=>({statusCode:200,set(){return this;},status(code){this.statusCode=code;return this;},json(data){this.data=data;return this;}});
  let res=response();routes['/api/v554-paper']({},res);assert.equal(res.statusCode,200);assert.equal(res.data.engine,'V554');assert.equal(res.data.completed,state.completed);assert.equal(res.data.ledgerVersion,state.version);assert.equal(res.data.brokerOrdersEnabled,false);
+ if(state.admissionPolicyVersion==='v554-territory-ma3-v0.2'){
+  assert.equal(res.data.generation,'V555');
+  assert.equal(res.data.generationCompleted,state.history.filter(t=>t.exitAdmissionPolicyVersion===state.admissionPolicyVersion).length);
+ }
  res=response();routes['/api/v553-paper']({},res);assert.equal(res.statusCode,200);assert.equal(res.data.status,'PAPER_ARCHIVED');assert.equal(res.data.position,null);assert.deepEqual(res.data.transferredPosition,old.position);
 });
 test('waves blue only V554 current policy, retired engines excluded',()=>{
@@ -45,5 +54,6 @@ test('TV bridge reads only V554 as active second engine, V543 living unchanged',
  const state=JSON.parse(fs.readFileSync(path.join(ROOT,'data/v554-paper-state.json')));
  const view=require('../../modules/v554/paper').summary(state),v=fn(state,view);
  assert.equal(v.engine,'V554');assert.notEqual(v.status,'UNAVAILABLE');assert.equal(v.completed,state.newPolicyClosed);assert.equal(v.brokerOrdersEnabled,false);
+ if(state.admissionPolicyVersion==='v554-territory-ma3-v0.2')assert.equal(v.generation,'V555');
 });
 

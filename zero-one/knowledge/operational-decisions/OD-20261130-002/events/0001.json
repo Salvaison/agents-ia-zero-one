@@ -1,0 +1,8 @@
+{
+  "sequence": 1,
+  "recordedAtUtc": "2026-11-30T14:47:34+00:00",
+  "status": "IMPLEMENTE",
+  "description": "Nomenclature V555, provenance des trades et compteurs génération dans Watch et TV",
+  "evidence": "modules/config-server.js, boono-tv/bridge.js, scripts/v555-naming-scene.py",
+  "previousEventSha256": null
+}

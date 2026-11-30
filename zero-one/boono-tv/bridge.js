@@ -196,7 +196,7 @@ function latestPaperLedgerTrades(file,engine){
       const r=JSON.parse(line),entry=Number(r.entryAt),exit=Number(r.exitAt);
       if(!Number.isFinite(entry)||entry<=0||!['long','short'].includes(r.direction))continue;
       if(Number.isFinite(exit)&&exit<cutoff)continue;
-      list.push({engine,n:Number(r.tradeNo)||null,entryTs:entry,
+      list.push({engine,entryGeneration:engine==='V554'&&r.admissionPolicyVersion==='v554-territory-ma3-v0.2'?'V555':engine,exitGeneration:engine==='V554'&&r.exitAdmissionPolicyVersion==='v554-territory-ma3-v0.2'?'V555':engine,n:Number(r.tradeNo)||null,entryTs:entry,
         exitTs:Number.isFinite(exit)&&exit>0?exit:null,
         direction:r.direction,entryPrice:round(r.entryPrice,1),
         exitPrice:round(r.exitPrice,1),
@@ -255,7 +255,7 @@ function currentPaperTrades(v543State,v554State){
     const pos=ledger.position,entry=Number(pos.entryAt);
     if(!Number.isFinite(entry)||entry<=0||
        !['long','short'].includes(pos.direction))continue;
-    closed.push({engine,n:Number(ledger.completed)+1||null,
+    closed.push({engine,entryGeneration:engine==='V554'&&pos.admissionPolicyVersion==='v554-territory-ma3-v0.2'?'V555':engine,n:Number(ledger.completed)+1||null,
       entryTs:entry,exitTs:null,direction:pos.direction,
       entryPrice:round(pos.entryPrice,1),exitPrice:null,
       paper:true,open:true});
@@ -486,7 +486,9 @@ function boonoTvV554State(raw,summary){
  const marketAge=Date.now()-Number(summary.marketSourceAt||0);
  const fresh=Number.isFinite(at)&&age>=0&&age<=95000&&marketAge>=0&&marketAge<=95000;
  const completed=(raw.history||[]).filter(t=>!t.historicalPolicy);
- return {engine:'V554',status:fresh?'DATA_RECENT':'SOURCE_STALE',
+ const generation=raw.admissionPolicyVersion==='v554-territory-ma3-v0.2'?'V555':'V554';
+ const generationTrades=generation==='V555'?completed.filter(t=>t.exitAdmissionPolicyVersion===raw.admissionPolicyVersion):completed;
+ return {engine:'V554',generation,generationCompleted:generationTrades.length,generationNetUsd:generationTrades.reduce((n,t)=>n+Number(t.netPnlUsd||0),0),status:fresh?'DATA_RECENT':'SOURCE_STALE',
   source:'V554_PAPER_LEDGER_READ_ONLY',brokerOrdersEnabled:false,
   asOf:at,ageMs:age,policyVersion:raw.policyVersion,
   completed:raw.newPolicyClosed||0,
