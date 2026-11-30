@@ -1,7 +1,7 @@
 'use strict';
 // Same TRAJECTORY policy as shadow, independent continuous PAPER ledger.
 const fs=require('node:fs'),path=require('node:path'),P=require('./paper'),M=require('./market'),D=require('./decision');
-const source=require('../v553/source'),R=require('../attention/boonolab-trajectory-shadow-runner');
+const source=require('../v553/source'),R=require('../attention/boonolab-trajectory-shadow-runner'),T=require('./territory-v02'),G=require('../attention/boonolab-wave-geometry-v02');
 const {appendRotatingNdjson}=require('../v3lab/storage/rotating-ndjson');
 const DATA=path.resolve(__dirname,'../../data'),FILES={state:path.join(DATA,'v554-paper-state.json'),summary:path.join(DATA,'v554-paper-summary.json'),trades:path.join(DATA,'v554-paper-trades.ndjson'),decisions:path.join(DATA,'v554-paper-decisions.ndjson')};
 function read(f){return JSON.parse(fs.readFileSync(f,'utf8'));}
@@ -9,6 +9,7 @@ function atomic(f,x){const t=f+'.tmp-'+process.pid;fs.writeFileSync(t,JSON.strin
 function save(s){P.verify(s);atomic(FILES.state,s);atomic(FILES.summary,P.summary(s));}
 function append(f,x){appendRotatingNdjson(f,x,{maxBytes:4*1024*1024,maxSegments:48});}
 function tickerAt(ts){try{const x=read(path.join(DATA,'boonolab-ticker4x15-summary.json'));return x.brokerOrdersEnabled===false&&x.decisionImpact===false&&Number.isFinite(x.asOf)&&x.asOf<=ts?{at:x.asOf,quality:x.current?.quality??null}:null;}catch{return null;}}
+function closed3(input){return (input?.bars?.m3||[]).map(b=>({sourceAt:b.ts,closeAt:b.ts+180000,price:b.close,high:b.high,low:b.low,ma200:b.ma200}));}
 function tick(s,{ts,price,receivedAt},input,bars,ticker){
  let newMarket=false;
  if(input?.current&&input.current.ts>s.marketMemory.lastSourceAt&&input.current.ts<=ts){
@@ -16,6 +17,11 @@ function tick(s,{ts,price,receivedAt},input,bars,ticker){
   for(const row of pending){
    const last=row===pending.at(-1),at=last?receivedAt:Math.max(row.ts,s.marketMemory.trajectory.lastKnownAt);
    const m=M.observe(s.marketMemory,row,bars,at,last?ticker:null,last?'LIVE_FILE_OBSERVED':'RECOVERED_HISTORY_CLOSE_PROXY');
+   if(s.admissionPolicyVersion===T.VERSION&&s.territoryMemory.sourceAt<row.ts){
+    const p=G.point(row),b=closed3(input).filter(x=>x.closeAt<=(last?at:row.ts));
+    const a=T.observe(s.territoryMemory,p,at,b,m,last?'LIVE_FILE_OBSERVED':'RECOVERED_CLOSE_PROXY');
+    s.territoryQualification=a&&m?T.qualify(s.territoryMemory,m,b):null;
+   }
    if(m&&last){newMarket=true;s.marketObservations++;}
   }
  }
@@ -43,7 +49,7 @@ function main(){
    if(out.newMarket||out.event||receivedAt-lastSave>=30000){save(s);lastSave=receivedAt;}
    if(out.trade)append(FILES.trades,out.trade);
    if(out.newMarket||out.event||key!==priorKey){append(FILES.decisions,{ts:receivedAt,price,version:P.POLICY,decision:out.decision.action,reason:out.decision.reason,
-    qualification:out.decision,market:s.marketMemory.latest,event:out.event||null,brokerOrdersEnabled:false});priorKey=key;}
+    qualification:out.decision,admissionPolicyVersion:s.admissionPolicyVersion??null,territory:s.territoryQualification??null,market:s.marketMemory.latest,event:out.event||null,brokerOrdersEnabled:false});priorKey=key;}
    if(out.event)console.log('[V554 PAPER EVENT] '+JSON.stringify(out.event));
    if(input?.healthy)errors=0;
   }catch(e){if(++errors<=5||errors%30===0)console.error('[V554 PAPER RUNNER] '+(e.stack||e));}finally{busy=false;}

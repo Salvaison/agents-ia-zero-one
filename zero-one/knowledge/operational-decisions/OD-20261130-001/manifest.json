@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "decisionId": "OD-20261130-001",
+  "title": "V554 PAPER — TERRITORY + MA3 v0.2 et prochain Cross15 après échec",
+  "createdAtUtc": "2026-11-30T13:58:44+00:00",
+  "authorization": "Intégration explicite territory+MA3 à 554 ; correction Cross15 au lieu E15",
+  "reference": "Conversation du 30 novembre ; audit b5f14d1 ; OD-20261129-001",
+  "recordPolicy": "IMMUTABLE_ORIGINALS_ADD_EVENTS_AND_NEW_DECISION_FOR_CHANGES",
+  "files": {
+    "01-demande-utilisateur-integrale.txt": {
+      "sha256": "19281e98b06f726d459c605376d48b1e1152c8e04472b28000d96065c096284f",
+      "bytes": 1115
+    },
+    "02-prompt-operationnel-integral.txt": {
+      "sha256": "ba454d81bb3693eda09951d08b9f8c2a22154a22b0d3988d33a8fca2c1dad613",
+      "bytes": 2102
+    },
+    "03-origine-et-justification.md": {
+      "sha256": "f7022c2b4b15269749d36040e882824d20297f468405fb657a45958a31d8629d",
+      "bytes": 1028
+    }
+  }
+}

@@ -1,0 +1,10 @@
+"sur une profondeur initiale pouvant aller de 45 à 120 minutes." est-ce que 120min suffisent?
+
+Dans la phase 4 je me demande si il est correcte d'élargir le range pour ce nouvelle extreme mais plus noté que le prix à échoué et réintégré le territoir puis il refait une excursion. Puis sur ton dessin je vois plus un canal se développer, avec les mêmes amplitudes et non un dépassement. Mais sur le principe je suis d'accord mais elle devrait aussi pouvoir s'appliquer sur un canal ascendant/descendant puis je trouve que si une campagne échoue, Boono devrait attendre le prochain E15 avec exception pour les marché productif qui dépasse le territoir ou le canal. Comme tu le dis: "Le SHADOW attend que **quelque chose ait réellement changé dans la relation entre le prix et son territoire**."
+
+"la maturité de la résolution elle-même" oui c'est important!
+
+Oui je trouve que tu vas implémenter territory+MA3, 554 en a besoin
+
+[Correction utilisateur, intégrale]
+Pardon je corrige, attendre jusqu'au prochain E15 pour reenvisager une entrée serait faux mais à partir du prochain cross15, oui

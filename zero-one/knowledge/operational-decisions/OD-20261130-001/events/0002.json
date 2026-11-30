@@ -1,0 +1,8 @@
+{
+  "sequence": 2,
+  "recordedAtUtc": "2026-11-30T14:02:21+00:00",
+  "status": "TESTE",
+  "description": "37/37 tests V554 ; replay 4780 observations ; exposition 51,17% vs 85,33% ; coût du verrou #212 documenté",
+  "evidence": "zero-one/data/research-briefs/v554-territory-v02-20261130/",
+  "previousEventSha256": "61bcb4cb3b7bb804cef1076fc21c0f9e598c508fc9612a4161dfbac317d0ca86"
+}

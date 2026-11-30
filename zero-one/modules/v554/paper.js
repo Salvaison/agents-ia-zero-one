@@ -1,6 +1,6 @@
 'use strict';
 // Active PAPER account, separate from the shadow accounts and predecessor.
-const A=require('./account'),D=require('./decision'),M=require('./market');
+const A=require('./account'),D=require('./decision'),M=require('./market'),T=require('./territory-v02');
 const VERSION='v5.5.4-paper-ledger-v1',POLICY=D.VERSION;
 const clone=x=>JSON.parse(JSON.stringify(x)),finite=Number.isFinite;
 const round=x=>Math.round(x*10000)/10000;
@@ -15,6 +15,7 @@ function verify(s){
  if(s.position&&(!['long','short'].includes(s.position.direction)||!finite(s.position.entryPrice)||
     !finite(s.position.entryAt)||s.position.notionalUsd!==A.NOTIONAL||!finite(s.position.entryFeeUsd)))
    throw Error('V554_INVALID_PAPER_POSITION');
+ if(s.admissionPolicyVersion!==undefined&&(s.admissionPolicyVersion!==T.VERSION||s.territoryMemory?.version!==T.VERSION||!finite(s.territoryActivatedAt)))throw Error('V554_TERRITORY_STATE_INVALID');
  return s;
 }
 function fromV553(old,market,manifest){
@@ -56,25 +57,36 @@ function step(s,m,opts){
  verify(s);
  const next={...s,position:s.position?{...s.position}:null,history:s.history.slice(),
   usedInitiatives:Object.fromEntries(Object.entries(s.usedInitiatives).map(([k,v])=>[k,{...v}]))};
- const r=A.stepCore(next,m,{...opts,variant:'TRAJECTORY',early:true},verify);
- if(r.trade){next.newPolicyClosed++;next.newPolicyNetUsd=round(next.newPolicyNetUsd+r.trade.netPnlUsd);}
+ const enabled=s.admissionPolicyVersion===T.VERSION;
+ // Territory affects admissions only; open positions always use the original
+ // V554 exit review and hard-risk, even if territory inputs are unavailable.
+ const gate=enabled&&!s.position&&opts.healthy&&m?T.gate(s.territoryMemory,m,s.territoryQualification,s,opts.price):null;
+ const r=A.stepCore(next,gate?gate.market:m,{...opts,variant:'TRAJECTORY',early:true},verify);
+ if(gate?.blocked&&r.decision.action==='WAIT'&&['NO_QUALIFIED_TRAJECTORY','MARKET_UNAVAILABLE','DATA_OR_ACCOUNT_UNAVAILABLE'].includes(r.decision.reason)){
+  next.decision={...D.action('WAIT',gate.blocked,{admissionPolicyVersion:T.VERSION,territoryGates:gate.gates??null}),asOf:opts.ts};r.decision=next.decision;
+ }
+ if(enabled&&r.event?.type?.startsWith('ENTER_')){next.position.admissionPolicyVersion=T.VERSION;r.event.admissionPolicyVersion=T.VERSION;}
+ if(r.trade){next.newPolicyClosed++;next.newPolicyNetUsd=round(next.newPolicyNetUsd+r.trade.netPnlUsd);
+  r.trade.admissionPolicyVersion=s.position?.admissionPolicyVersion||'V554_BASELINE';r.trade.exitAdmissionPolicyVersion=enabled?T.VERSION:'V554_BASELINE';}
  verify(next);
  Object.assign(s,next);
  return r;
 }
 function summary(s){
- const m=s.marketMemory.latest,h=m?.hypotheses||{};
+ const raw=s.marketMemory.latest;
+ const gate=s.admissionPolicyVersion===T.VERSION&&raw?T.gate(s.territoryMemory,raw,s.territoryQualification,s,raw.price):null;
+ const m=gate?.market||raw,h=m?.hypotheses||{};
  const states=Object.values(h);
- const status=m?.suspension?'CONTESTED_TRAJECTORY':states.some(x=>x.eligible)?'QUALIFIED_TRAJECTORY':states.some(x=>x.state==='UNRECOGNIZED')?'UNRECOGNIZED':'OBSERVING';
+ const status=gate?.blocked?'TERRITORY_ADMISSION_BLOCKED':m?.suspension?'CONTESTED_TRAJECTORY':states.some(x=>x.eligible)?'QUALIFIED_TRAJECTORY':states.some(x=>x.state==='UNRECOGNIZED')?'UNRECOGNIZED':'OBSERVING';
  const parent=m?.parentE15||null;
  const p=s.position?{...s.position}:null;if(p)delete p.entryContext;
  return {version:VERSION,policyVersion:POLICY,engine:'V554',mode:'PAPER_ONLY',brokerOrdersEnabled:false,decisionImpact:false,
-  startedAt:s.startedAt,policyStartedAt:s.policyStartedAt,asOf:s.lastObservationAt,marketAsOf:m?.asOf??null,marketSourceAt:m?.sourceAt??null,
+  startedAt:s.startedAt,policyStartedAt:s.policyStartedAt,admissionPolicyVersion:s.admissionPolicyVersion??null,territoryActivatedAt:s.territoryActivatedAt??null,territory:s.territoryQualification??null,territoryGates:gate?.gates??null,asOf:s.lastObservationAt,marketAsOf:m?.asOf??null,marketSourceAt:m?.sourceAt??null,
   completed:s.completed,wins:s.wins,losses:s.losses,equityUsd:s.equityUsd,realizedUsd:s.realizedUsd,feesUsd:s.feesUsd,
   newPolicyClosed:s.newPolicyClosed,newPolicyNetUsd:s.newPolicyNetUsd,pre554Completed:s.pre554Completed,migratedFrom:s.migratedFrom,
   position:p,latestDecision:s.decision,lastAction:s.lastAction,parentE15:parent,
-  market:m?{...m,status,reason:m.suspension?'FROZEN_RANGE_NOT_RECONQUERED':'TRAJECTORY_QUALIFICATION',
-    admissionAllowed:states.some(x=>x.eligible)}:null,
+  market:m?{...m,status,reason:gate?.blocked|| (m.suspension?'FROZEN_RANGE_NOT_RECONQUERED':'TRAJECTORY_QUALIFICATION'),
+    admissionAllowed:!gate?.blocked&&states.some(x=>x.eligible)}:null,
   opportunity:s.decision?.hypothesis||null,threat:null,causalTrace:[],
   latestReadings:m?.geometry||null,marketObservations:s.marketObservations,
   tradeHead:s.history.filter(t=>!t.historicalPolicy).slice(-10),

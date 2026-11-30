@@ -1,0 +1,8 @@
+{
+  "sequence": 1,
+  "recordedAtUtc": "2026-11-30T14:02:20+00:00",
+  "status": "IMPLEMENTE",
+  "description": "TERRITORY + MA3 v0.2 PAPER ; frontières conservées, canal causal, maturité résolution, prochain Cross15 après échec",
+  "evidence": "modules/v554/territory-v02.js, paper.js, paper-runner.js ; aucune modification de sorties",
+  "previousEventSha256": null
+}

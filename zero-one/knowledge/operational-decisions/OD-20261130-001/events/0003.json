@@ -1,0 +1,8 @@
+{
+  "sequence": 3,
+  "recordedAtUtc": "2026-11-30T14:02:21+00:00",
+  "status": "MIS_EN_SERVICE",
+  "description": "V554 PAPER activé 14:59 CET ; compte, position et historique préservés, autres moteurs et SHADOWs inchangés",
+  "evidence": "PID 1949174, equity 647,3006, 223 clôtures, SHORT à 59340 ; archive SHA vérifiée",
+  "previousEventSha256": "a487a82b7ac70e314335b8b8c68808e4bfcd53e1d5d1be8e5bcbbebe204d8dab"
+}
