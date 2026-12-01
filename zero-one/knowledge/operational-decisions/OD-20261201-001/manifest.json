@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "decisionId": "OD-20261201-001",
+  "title": "Refonte de la constitution décisionnelle BOONO après V555",
+  "createdAtUtc": "2026-12-01T00:30:44+00:00",
+  "authorization": "Reformulation explicite du contrat ; principes de refonte approuvés ; aucune activation de code dans ce mandat",
+  "reference": "OD-20261130-001 ; OD-20261130-002 ; audit 31fb705 ; conversation 1 décembre 2026",
+  "recordPolicy": "IMMUTABLE_ORIGINALS_ADD_EVENTS_AND_NEW_DECISION_FOR_CHANGES",
+  "files": {
+    "01-demande-utilisateur-integrale.txt": {
+      "sha256": "cc40fdc462e42f5e48d4b5256909c436b39ca6d1a14fb53aaf467c15fe832799",
+      "bytes": 43
+    },
+    "02-prompt-operationnel-integral.txt": {
+      "sha256": "f959ad012dc1220318fa1c99eff2042784ec3637736b2596b24d39497e43da55",
+      "bytes": 2181
+    },
+    "03-origine-et-justification.md": {
+      "sha256": "e53b2e510f093c74b2f4b598077169cee33292df49a04ba1f9de01cab6951766",
+      "bytes": 2564
+    }
+  }
+}
