@@ -1,0 +1,8 @@
+{
+  "sequence": 1,
+  "recordedAtUtc": "2026-12-01T14:47:50+00:00",
+  "status": "IMPLEMENTE",
+  "description": "Campaign Hold SHADOW V555, quatre comptes indépendants ; nomenclature canonique V555 et audit Territory v0.1",
+  "evidence": "zero-one/modules/v554/campaign-hold.js ; campaign-hold-runner.js ; zero-one/knowledge/BOONOLAB_V555_CAMPAIGN_HOLD_SHADOW_TERRITORY_V01_2026-12-01.md",
+  "previousEventSha256": null
+}

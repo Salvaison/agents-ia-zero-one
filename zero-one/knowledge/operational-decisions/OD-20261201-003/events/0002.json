@@ -1,0 +1,8 @@
+{
+  "sequence": 2,
+  "recordedAtUtc": "2026-12-01T14:47:50+00:00",
+  "status": "TESTE",
+  "description": "53/53 tests ; parité exacte des quatre replays sur 1581 quotes ; preflight lecture seule",
+  "evidence": "zero-one/data/research-briefs/v555-campaign-hold-20261201/ ; campagne-hold-production-replay.json dans v555-maintien-20261201/",
+  "previousEventSha256": "2bc3dccbd07f1dc210515d7fc9e0f2b715f3b7d6178ed5cb5868cd446f9a92d2"
+}

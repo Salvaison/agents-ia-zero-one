@@ -1,0 +1,8 @@
+{
+  "sequence": 3,
+  "recordedAtUtc": "2026-12-01T14:47:51+00:00",
+  "status": "MIS_EN_SERVICE",
+  "description": "Campaign Hold SHADOW actif 15:45:13 CET ; 4 comptes 1000 USD flat, sources fraîches, aucun moteur préexistant modifié",
+  "evidence": "PID 2065088 ; PM2 save ; initial-summary.json ; contrôle 15:46",
+  "previousEventSha256": "68ad99690989a8df481da5b2a63cd70f37397d32fb611c5e99c25bc76f369e36"
+}

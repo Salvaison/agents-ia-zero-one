@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "decisionId": "OD-20261201-003",
+  "title": "V555 — Campaign Hold SHADOW et nomenclature canonique",
+  "createdAtUtc": "2026-12-01T14:42:26+00:00",
+  "authorization": "Installation explicite Campaign Hold SHADOW ; analyse Territory v0.1 et correction du nom V555",
+  "reference": "605ecf9 ; OD-20261201-002 ; 3840fc4 ; OD-20261130-001/002",
+  "recordPolicy": "IMMUTABLE_ORIGINALS_ADD_EVENTS_AND_NEW_DECISION_FOR_CHANGES",
+  "files": {
+    "01-demande-utilisateur-integrale.txt": {
+      "sha256": "8577ba1b31f6d7bd98d46c1efa07bd4da1d7cdcd67e1b0fd5cef19e30869c32b",
+      "bytes": 338
+    },
+    "02-prompt-operationnel-integral.txt": {
+      "sha256": "13e1ea5477088765ac297bdbf7069e2d6e25c4a3dc28b66a849d64b522f37135",
+      "bytes": 2796
+    },
+    "03-origine-et-justification.md": {
+      "sha256": "574641d4d33e2096f07a7c577d9314e77584f3642600be2ce03d218a74182b5c",
+      "bytes": 1448
+    }
+  }
+}
