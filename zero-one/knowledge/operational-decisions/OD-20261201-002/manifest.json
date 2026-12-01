@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "decisionId": "OD-20261201-002",
+  "title": "V555 révisé — réparation et activation du contrat commun",
+  "createdAtUtc": "2026-12-01T01:10:01+00:00",
+  "authorization": "Demande explicite de réparer et mettre en route V555",
+  "reference": "OD-20261201-001 ; 814c828 ; 31fb705",
+  "recordPolicy": "IMMUTABLE_ORIGINALS_ADD_EVENTS_AND_NEW_DECISION_FOR_CHANGES",
+  "files": {
+    "01-demande-utilisateur-integrale.txt": {
+      "sha256": "9824d50ac578960503365b4d62e3f7388415aa0a602b9b94ef67c0b66774d766",
+      "bytes": 141
+    },
+    "02-prompt-operationnel-integral.txt": {
+      "sha256": "55ec8444a7edf408ca0f4a9d74e50f91d231e173ccb973416e5366af122e7d67",
+      "bytes": 1743
+    },
+    "03-origine-et-justification.md": {
+      "sha256": "9ea80fcbe0a9a2c7f9c81a47a3ac6a375c26067207a9450058ac5082889c93d2",
+      "bytes": 907
+    }
+  }
+}

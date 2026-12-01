@@ -1,0 +1,8 @@
+{
+  "sequence": 3,
+  "recordedAtUtc": "2026-12-01T01:18:42+00:00",
+  "status": "MIS_EN_SERVICE",
+  "description": "V555 révisé PAPER démarré 02:16:50 CET, état continu, premières observations common fraîches",
+  "evidence": "PID 1998423 ; 228 clôtures, 624,6595 USD ; archive SHA vérifiée",
+  "previousEventSha256": "01ef4aa2f526814730f51b6094ae3e2ed264fd60091f63270d17a5b8b0a804c1"
+}

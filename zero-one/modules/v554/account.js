@@ -11,7 +11,7 @@ function verify(a){
  return a;
 }
 function pnl(p,price){const gross=sg(p.direction)*(price-p.entryPrice)*NOTIONAL/p.entryPrice,exitFee=NOTIONAL*TAKER*price/p.entryPrice;return {gross:round(gross),exitFee:round(exitFee),net:round(gross-p.entryFeeUsd-exitFee)};}
-function stepCore(a,m,{ts,price,fresh,healthy,bars={},variant='TRAJECTORY',early=true},verifyAccount){
+function stepCore(a,m,{ts,price,fresh,healthy,bars={},variant='TRAJECTORY',early=true,candidateFn=null},verifyAccount){
  verifyAccount(a);if(!finite(ts)||!finite(price)||price<=0||ts<=a.lastObservationAt)return {decision:D.action('WAIT','DUPLICATE_OR_INVALID_TICK'),event:null};
  if(!fresh)return {decision:D.action('WAIT','STALE_PRICE_TICK'),event:null};
  a.lastObservationAt=ts;let decision,event=null,trade=null;
@@ -27,17 +27,19 @@ function stepCore(a,m,{ts,price,fresh,healthy,bars={},variant='TRAJECTORY',early
     notionalUsd:NOTIONAL,grossPnlUsd:c.gross,netPnlUsd:c.net,feesUsd:round(p.entryFeeUsd+c.exitFee),
     mfePriceUsd:round(p.mfePriceUsd),maePriceUsd:round(p.maePriceUsd),entryContext:p.entryContext,exitContext:decision,
     exitReason:decision.reason,initiativeId:p.initiativeId,fillModel:'PUBLIC_PRICE_OBSERVED_SIMULATION_NO_SLIPPAGE_FUNDING'};
+   if(p.usageKey){trade.usageKey=p.usageKey;trade.opportunityId=p.opportunityId;}
    a.history.push(trade);if(a.mode==='SHADOW_ONLY')a.history=a.history.slice(-500);a.realizedUsd=round(a.realizedUsd+c.net);a.equityUsd=round(INITIAL+a.realizedUsd);a.feesUsd=round(a.feesUsd+c.exitFee);
-   if(c.net>0)a.wins++;else a.losses++;if(a.usedInitiatives[p.initiativeId])a.usedInitiatives[p.initiativeId].peakPrice=p.entryPrice+sg(p.direction)*p.mfePriceUsd; a.position=null;a.lastExit={at:ts,price,direction:p.direction,initiativeId:p.initiativeId,net:c.net};event={type:decision.action,ts,price,reason:decision.reason,tradeNo:trade.tradeNo};
+   if(c.net>0)a.wins++;else a.losses++;if(a.usedInitiatives[p.usageKey||p.initiativeId])a.usedInitiatives[p.usageKey||p.initiativeId].peakPrice=p.entryPrice+sg(p.direction)*p.mfePriceUsd; a.position=null;a.lastExit={at:ts,price,direction:p.direction,initiativeId:p.initiativeId,net:c.net};event={type:decision.action,ts,price,reason:decision.reason,tradeNo:trade.tradeNo};
   }
  }else{
-  decision=valid&&a.equityUsd>0?D.candidate(m,a,price,variant):D.action('WAIT','DATA_OR_ACCOUNT_UNAVAILABLE');
+  decision=valid&&a.equityUsd>0?(candidateFn?candidateFn(m,a,price):D.candidate(m,a,price,variant)):D.action('WAIT','DATA_OR_ACCOUNT_UNAVAILABLE');
   if(decision.action.startsWith('ENTER_')){
    const direction=decision.action==='ENTER_LONG'?'long':'short',fee=NOTIONAL*TAKER;
    let defense=D.initialDefense(bars['3m'],m.asOf,direction==='long'?'UP':'DN');if(defense&&sg(direction)*(price-defense.level)<=0)defense=null;
    a.position={direction,entryAt:ts,entryPrice:price,lastPrice:price,entryFeeUsd:fee,notionalUsd:NOTIONAL,initiativeId:decision.initiativeId,
     entryPolicyVersion:D.VERSION,entryContext:JSON.parse(JSON.stringify(decision)),defense,mfePriceUsd:0,maePriceUsd:0,lastNetPnlUsd:-2*fee};
-   a.usedInitiatives[decision.initiativeId]={at:ts,proofId:decision.proofId,price};
+   if(decision.usageKey){a.position.usageKey=decision.usageKey;a.position.opportunityId=decision.opportunityId;}
+   a.usedInitiatives[decision.usageKey||decision.initiativeId]={at:ts,proofId:decision.proofId,price};
    const keys=Object.keys(a.usedInitiatives);for(const k of keys.slice(0,Math.max(0,keys.length-400)))delete a.usedInitiatives[k];
    a.feesUsd=round(a.feesUsd+fee);event={type:decision.action,ts,price,reason:decision.reason,initiativeId:decision.initiativeId};
   }

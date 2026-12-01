@@ -1,0 +1,8 @@
+{
+  "sequence": 2,
+  "recordedAtUtc": "2026-12-01T01:18:41+00:00",
+  "status": "TESTE",
+  "description": "46/46 tests ; replay nocturne +27,6268 contre −22,6411 ; historique +21,6683 ; contre-exemples documentés",
+  "evidence": "zero-one/data/research-briefs/v555-common-revision-20261201/",
+  "previousEventSha256": "f326639ce3d81ae48d54a3d95864f5f2077e46b755c5281bb9d0c8b5e0981cd6"
+}

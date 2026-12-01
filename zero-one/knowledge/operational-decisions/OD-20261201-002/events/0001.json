@@ -1,0 +1,8 @@
+{
+  "sequence": 1,
+  "recordedAtUtc": "2026-12-01T01:18:41+00:00",
+  "status": "IMPLEMENTE",
+  "description": "Interpréteur commun V555, preuves territoriales actives, jambes, Cross causal, réadmission et succession ; sorties inchangées",
+  "evidence": "zero-one/modules/v554/common-contract.js ; account.js ; paper.js ; paper-runner.js",
+  "previousEventSha256": null
+}
