@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "decisionId": "OD-20261203-002",
+  "title": "Audit hebdomadaire BOONO Systems et bilan depuis le 17 novembre",
+  "createdAtUtc": "2026-12-03T20:36:05+00:00",
+  "authorization": "Demande explicite utilisateur pour audit comparatif technique BOONO Systems",
+  "reference": "Conversation BOONO Systems, audit et bilan 3 décembre 2026",
+  "recordPolicy": "IMMUTABLE_ORIGINALS_ADD_EVENTS_AND_NEW_DECISION_FOR_CHANGES",
+  "files": {
+    "01-demande-utilisateur-integrale.txt": {
+      "sha256": "02f91244bfcae19a9d389931b5d3c7c54778fd1d9401628285fb28a1647a8f22",
+      "bytes": 141
+    },
+    "02-prompt-operationnel-integral.txt": {
+      "sha256": "a9f772258718bc7fec1a73371cd1b495ef5145cca16d35c86eed8a63f9ac8a64",
+      "bytes": 1142
+    },
+    "03-origine-et-justification.md": {
+      "sha256": "f169cdf3ccc5942cc53789be579dd65f46642194cc4be3d28f9b94c824ea588b",
+      "bytes": 1560
+    }
+  }
+}

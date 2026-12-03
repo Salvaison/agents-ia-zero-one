@@ -1,0 +1,8 @@
+{
+  "sequence": 1,
+  "recordedAtUtc": "2026-12-03T20:36:05+00:00",
+  "status": "AUTORISE",
+  "description": "Audit comparatif depuis le 17 novembre, sondes passives sur Amsterdam/OVH, Penguin offline; aucune modification de production",
+  "evidence": "Message utilisateur integral; rapport 17/11; directive 02",
+  "previousEventSha256": null
+}

@@ -1,0 +1,8 @@
+{
+  "sequence": 3,
+  "recordedAtUtc": "2026-12-03T20:37:36+00:00",
+  "status": "TESTE",
+  "description": "VPS Amsterdam et OVH mesurés; V555 et V543 PAPER brokerOrdersEnabled false, MCB last48 sans trou, TV 50s 25/15/5 video29fps, watchdog DC, reseau et backups locaux, Watch auth302, Penguin offline; anomalies et limites documentees",
+  "evidence": "OVH /tmp/boono_systems_tv_rotation_audit_20261203.result.json; Amsterdam /tmp/boono_systems_audit_cdp_20261203.js et /tmp/boono_systems_audit_snapshot_20261203.json; KB et PM2",
+  "previousEventSha256": "b6d25d8d2eb5cf79f4466a8b33aef38e825e878092ec67599a71bd03612e8f4c"
+}

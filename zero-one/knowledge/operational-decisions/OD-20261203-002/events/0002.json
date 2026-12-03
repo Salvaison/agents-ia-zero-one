@@ -1,0 +1,8 @@
+{
+  "sequence": 2,
+  "recordedAtUtc": "2026-12-03T20:37:34+00:00",
+  "status": "IMPLEMENTE",
+  "description": "Rapport documentaire BOONO Systems 03/12 produit en lecture seule, comparatif au 17/11, trois machines dont Penguin inaccessible, aucun service de production modifie",
+  "evidence": "knowledge/BOONO_Systems_audit_hebdomadaire_2026-12-03.md, et observations temporaires Amsterdam/OVH du 03/12",
+  "previousEventSha256": "5d4ab8b63741877eb677f9327075cc875205c72f56c8dec95a633bde0e3c6853"
+}
