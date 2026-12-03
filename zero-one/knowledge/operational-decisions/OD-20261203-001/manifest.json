@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "decisionId": "OD-20261203-001",
+  "title": "V555 BOONO-TV — résultats du contrat actif, vagues et historique",
+  "createdAtUtc": "2026-12-03T17:14:02+00:00",
+  "authorization": "Réparation explicite de l'affichage BOONO-TV ; aucune modification de trading",
+  "reference": "08326da ; 8ee34ee ; b7fb53c ; conversation 3 décembre",
+  "recordPolicy": "IMMUTABLE_ORIGINALS_ADD_EVENTS_AND_NEW_DECISION_FOR_CHANGES",
+  "files": {
+    "01-demande-utilisateur-integrale.txt": {
+      "sha256": "e1db4879ea47854697628fc12cd5962e39baf58f8bb008cfc33dda37ae9c93c2",
+      "bytes": 1161
+    },
+    "02-prompt-operationnel-integral.txt": {
+      "sha256": "b8237eef855a049b12e3afefca05d78d89a8d28a807fe754d8cb8a67031ada4d",
+      "bytes": 2236
+    },
+    "03-origine-et-justification.md": {
+      "sha256": "88a77ab65888e3783229fc77e83b864bc83115d3a61287fc89f7756b93a2fb18",
+      "bytes": 1156
+    }
+  }
+}

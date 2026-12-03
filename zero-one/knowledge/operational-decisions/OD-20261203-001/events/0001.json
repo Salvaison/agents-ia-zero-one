@@ -1,0 +1,8 @@
+{
+  "sequence": 1,
+  "recordedAtUtc": "2026-12-03T17:19:42+00:00",
+  "status": "IMPLEMENTE",
+  "description": "Lecture des états PAPER et génération canonique V555 ; correction des filtres, historique et vagues TV",
+  "evidence": "zero-one/boono-tv/bridge.js ; boono-tv/scene/chart-views.js ; scripts/v555-tv-display-20261203.py ; sauvegardes Amsterdam et OVH",
+  "previousEventSha256": null
+}

@@ -1,0 +1,8 @@
+{
+  "sequence": 3,
+  "recordedAtUtc": "2026-12-03T17:19:42+00:00",
+  "status": "MIS_EN_SERVICE",
+  "description": "Bridge TV seul redémarré et actifs OVH corrigés ; V555 DATA_RECENT 19 clôtures +104,8409",
+  "evidence": "PID2284504 ; HTTP3090 et3091 vérifiés ; tous PID des moteurs/SHADOWs inchangés",
+  "previousEventSha256": "008761166492687db7fa7864a3d3ebacb3cf9fc818a759b6b8899db2206a1e49"
+}

@@ -41,14 +41,23 @@ function setView(view){
  if(view==='trades'&&lastSnapshot)drawCompletedTrades(lastSnapshot);
  scheduleNextPanel();
 }
+// Canonical display identity is independent of the legacy transport key.
+function paperEngine(t){
+ const e=t?.displayEngine||t?.entryGeneration||t?.engine;
+ return ['V555','V554','V543'].includes(e)?e:null;
+}
+function isPaperTrade(t){
+ return t?.paper===true&&t.activePaper!==false&&paperEngine(t)!==null&&
+  Number.isFinite(Number(t.entryTs))&&Number(t.entryTs)>0&&['long','short'].includes(t.direction);
+}
 function tradeMarkers(){
  const res=[];
  for(const e of events){
-  if(e.entryTs)res.push({ts:Number(e.entryTs),kind:'entry',direction:e.direction,n:e.n,price:e.entryPrice});
+  if(e.entryTs)res.push({ts:Number(e.entryTs),kind:'entry',direction:e.direction,n:e.n,engine:paperEngine(e),price:e.entryPrice});
   if(Array.isArray(e.partials))for(const p of e.partials){
-   if(p.ts)res.push({ts:Number(p.ts),kind:'partial',direction:e.direction,n:e.n,price:p.price});
+   if(p.ts)res.push({ts:Number(p.ts),kind:'partial',direction:e.direction,n:e.n,engine:paperEngine(e),price:p.price});
   }
-  if(e.exitTs)res.push({ts:Number(e.exitTs),kind:'exit',direction:e.direction,n:e.n,price:e.exitPrice});
+  if(e.exitTs)res.push({ts:Number(e.exitTs),kind:'exit',direction:e.direction,n:e.n,engine:paperEngine(e),price:e.exitPrice});
  }
  return res.sort((a,b)=>a.ts-b.ts);
 }
@@ -56,7 +65,7 @@ function tradeSpans(until){
  return events.filter(e=>e.entryTs).map(e=>({
   entryTs:Number(e.entryTs),
   drawEndTs:Number(e.exitTs)||until,
-  direction:e.direction,n:e.n,engine:e.engine||null
+  direction:e.direction,n:e.n,engine:paperEngine(e)
  })).filter(z=>z.drawEndTs>z.entryTs);
 }
 
@@ -85,11 +94,13 @@ function paintTradeBrackets(canvas,spans,opts){
   const a=Math.max(t0,Number(z.entryTs)),b=Math.min(t1,Number(z.drawEndTs));
   if(!(b>a))continue;
   const x1=xx(a),x2=xx(b),ww=Math.max(1,x2-x1);
-  // V494 is retired: only V543 brackets remain on the lower edge.
-  const y=bottom-5,edge=bottom-13;
-  ctx.fillStyle='rgba(135,206,250,.93)';
+  // The current V555 lineage is the upper blue lane, V543 lower magenta.
+  const primary=z.engine==='V555'||z.engine==='V554';
+  const y=primary?pad.top:bottom-5,edge=primary?pad.top+13:bottom-13;
+  ctx.fillStyle=primary?'rgba(135,206,250,.93)':'rgba(233,139,194,.90)';
   ctx.fillRect(x1,y,ww,5);
-  ctx.strokeStyle='rgba(135,206,250,.88)';ctx.lineWidth=1;
+  ctx.strokeStyle=primary?'rgba(135,206,250,.88)':'rgba(156,31,111,.86)';
+  ctx.lineWidth=1;
   ctx.beginPath();ctx.moveTo(x1+.4,y);ctx.lineTo(x1+.4,edge);
   ctx.moveTo(x2-.4,y);ctx.lineTo(x2-.4,edge);ctx.stroke();
  }
@@ -165,8 +176,7 @@ function drawCompletedTrades(s){
  const holder=Q('#completedTradesList'),summary=Q('#tradeEngineSummary');
  if(!holder||!summary)return;
  const closed=(Array.isArray(s?.trades)?s.trades:[])
-  .filter(x=>x?.paper===true&&x.engine==='V543'&&
-    Number.isFinite(Number(x.exitTs))&&Number(x.exitTs)>0)
+  .filter(x=>isPaperTrade(x)&&Number.isFinite(Number(x.exitTs))&&Number(x.exitTs)>0)
   .sort((a,b)=>Number(b.exitTs)-Number(a.exitTs));
  tag('#tradesCompletedCount',String(closed.length));
  const money=v=>{
@@ -175,11 +185,13 @@ function drawCompletedTrades(s){
  };
  const tone=v=>v===null||v===undefined||!Number.isFinite(Number(v))?'na':
   Number(v)>0?'up':Number(v)<0?'down':'';
- summary.innerHTML=['V543'].map(engine=>{
-  const rows=closed.filter(x=>x.engine===engine);
+ const primary=s?.engine554?.generation==='V555'||closed.some(t=>paperEngine(t)==='V555')?'V555':'V554';
+ summary.innerHTML=[primary,'V543'].map(engine=>{
+  const rows=closed.filter(x=>paperEngine(x)===engine);
   const measured=rows.filter(x=>x.netPnlUsd!==null&&
     x.netPnlUsd!==undefined&&Number.isFinite(Number(x.netPnlUsd)));
-  const total=measured.length?measured.reduce((sum,x)=>sum+Number(x.netPnlUsd),0):null;
+  const total=measured.length?measured.reduce((sum,x)=>sum+Number(x.netPnlUsd),0):
+   (Array.isArray(s?.trades)&&rows.length===0?0:null);
   return '<div class="engine-summary-card"><div class="engine-summary-name">'+engine+
    ' · '+rows.length+' clôtures</div><div class="engine-summary-net '+tone(total)+'">'+
    money(total)+' $ net</div></div>';
@@ -196,7 +208,7 @@ function drawCompletedTrades(s){
   const tradeNo=Number.isFinite(Number(trade.n))?Number(trade.n):'—';
   return '<div class="completed-trade-row">'+
    '<div class="trade-time">'+dt.time+'<small>'+dt.date+'</small></div>'+
-   '<div class="trade-engine">'+trade.engine+'<small> #'+tradeNo+'</small></div>'+
+   '<div class="trade-engine">'+paperEngine(trade)+'<small> #'+tradeNo+'</small></div>'+
    '<div class="trade-dir '+(dir==='LONG'?'long':'short')+'">'+dir+'</div>'+
    '<div class="trade-prices">'+nf(trade.entryPrice,1)+
    '<small>→ '+nf(trade.exitPrice,1)+'</small></div>'+
@@ -208,8 +220,7 @@ function onSnapshot(s){
  lastSnapshot=s;
  // Amsterdam PAPER ledgers supersede the obsolete local V4 marker file.
  if(Array.isArray(s?.trades)){
-  events=s.trades.filter(e=>e.engine==='V543'&&Number.isFinite(Number(e.entryTs))&&
-   ['long','short'].includes(e.direction)).slice(-160);
+  events=s.trades.filter(isPaperTrade).slice(-160);
   lastMarkerVersion='PAPER_LIVE';
  }
  tag('#pricePanelLive',nf(s?.market?.price,1)+' USDT');
@@ -230,7 +241,7 @@ async function refreshMarkers(){
   const version=String(data.generatedAt||'');
   if(version===lastMarkerVersion)return;
   lastMarkerVersion=version;
-  events=data.events.filter(e=>e.engine==='V543'&&Number.isFinite(Number(e.entryTs))&&['long','short'].includes(e.direction)).slice(-150);
+  events=data.events.filter(isPaperTrade).slice(-150);
   if(lastSnapshot){
    // Markers are cached while the graph panel is hidden. Its next
    // activation uses the freshest markers via setView('charts').

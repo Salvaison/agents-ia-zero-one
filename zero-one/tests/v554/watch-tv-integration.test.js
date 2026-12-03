@@ -46,7 +46,7 @@ test('waves blue only V554 current policy, retired engines excluded',()=>{
  assert.ok(server.includes("v553:paperHistoryView('v553')"));assert.ok(server.includes("v554:paperHistoryView('v554')"));
 });
 test('TV bridge reads only V554 as active second engine, V543 living unchanged',()=>{
- assert.ok(bridge.includes("engine554:boonoTvV554State("));assert.ok(bridge.includes("latestPaperLedgerTrades(PATHS.trades554,'V554')"));
+ assert.ok(bridge.includes("engine554:boonoTvV554State("));assert.ok(bridge.includes("tvTradeRows(v554State,'V554',now)"));
  assert.ok(bridge.includes("raw.migratedFrom?.engine==='V553'"));
  assert.ok(bridge.includes("source:fresh?'V543_PAPER_STATE_READ_ONLY'"));assert.ok(!bridge.includes('engine553:'));
  const a=bridge.indexOf('function boonoTvV554State'),b=bridge.indexOf('function normalizeV543Live',a);
@@ -54,6 +54,10 @@ test('TV bridge reads only V554 as active second engine, V543 living unchanged',
  const state=JSON.parse(fs.readFileSync(path.join(ROOT,'data/v554-paper-state.json')));
  const view=require('../../modules/v554/paper').summary(state),v=fn(state,view);
  assert.equal(v.engine,'V554');assert.notEqual(v.status,'UNAVAILABLE');assert.equal(v.completed,state.newPolicyClosed);assert.equal(v.brokerOrdersEnabled,false);
- if(state.admissionPolicyVersion==='v554-territory-ma3-v0.2')assert.equal(v.generation,'V555');
+ if(state.contractRevision==='v555-common-contract-v1'){
+  const active=state.history.filter(t=>!t.historicalPolicy&&t.entryContractRevision===state.contractRevision);
+  assert.equal(v.generation,'V555');assert.equal(v.generationCompleted,active.length);
+  assert.equal(v.generationNetUsd,active.reduce((n,t)=>n+Number(t.netPnlUsd||0),0));
+ }
 });
 

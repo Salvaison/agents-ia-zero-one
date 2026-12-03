@@ -1,0 +1,8 @@
+{
+  "sequence": 2,
+  "recordedAtUtc": "2026-12-03T17:19:42+00:00",
+  "status": "TESTE",
+  "description": "55/55 tests V554/V555 ; JS OVH servi testé avec snapshot réel : #246 +103,15 et deux bandes sur 3 canvas",
+  "evidence": "data/research-briefs/v555-bilan-tv-20261203/ ; test VM DOM/canvas OVH18:17:49 ; pas de contrôle visuel navigateur utilisateur",
+  "previousEventSha256": "13d6f4c55c869e7f8fd46a47e3d4487538475897d4820dc3654208180e4ed35a"
+}

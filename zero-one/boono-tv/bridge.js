@@ -179,34 +179,43 @@ function mergedMcb(base, live, limit = 180) {
   return [...m.values()].sort((x, y) => x.ts - y.ts).slice(-limit);
 }
 
-// TV-only historical brackets from the TWO current PAPER ledgers.
-// These are not hypothetical shadow fills or old V4.10.x simulator trades.
-const tradeLedgerCache=new Map();
-function latestPaperLedgerTrades(file,engine){
-  let st;
-  try{st=fs.statSync(file);}catch(_){return [];}
-  const previous=tradeLedgerCache.get(file);
-  if(previous&&previous.mtime===st.mtimeMs&&previous.size===st.size)
-    return previous.trades;
-  const cutoff=Date.now()-48*3600000;
-  const lines=tailText(file,1024*1024).split(/\r?\n/);
-  const list=[];
-  for(const line of lines){
-    try{
-      const r=JSON.parse(line),entry=Number(r.entryAt),exit=Number(r.exitAt);
-      if(!Number.isFinite(entry)||entry<=0||!['long','short'].includes(r.direction))continue;
-      if(Number.isFinite(exit)&&exit<cutoff)continue;
-      list.push({engine,entryGeneration:engine==='V554'&&r.admissionPolicyVersion==='v554-territory-ma3-v0.2'?'V555':engine,exitGeneration:engine==='V554'&&r.exitAdmissionPolicyVersion==='v554-territory-ma3-v0.2'?'V555':engine,n:Number(r.tradeNo)||null,entryTs:entry,
-        exitTs:Number.isFinite(exit)&&exit>0?exit:null,
-        direction:r.direction,entryPrice:round(r.entryPrice,1),
-        exitPrice:round(r.exitPrice,1),
-        netPnlUsd:round(r.netPnlUsd,2),feesUsd:round(r.feesUsd,2),
-        exitReason:r.exitReason||null,paper:true});
-    }catch(_){}
-  }
-  const trades=list.slice(-120);
-  tradeLedgerCache.set(file,{mtime:st.mtimeMs,size:st.size,trades});
-  return trades;
+// BOONO-TV: exact active-generation PAPER trades from already loaded state.
+// Internal V554 transport key stays compatible; V555 is identified by the
+// active common contract, not the earlier territory-only admission artifact.
+const TV_V555_CONTRACT='v555-common-contract-v1';
+function tvPaperDisplayEngine(ledger,engine){
+ if(engine==='V543')return 'V543';
+ return ledger.contractRevision===TV_V555_CONTRACT?'V555':'V554';
+}
+function tvActivePaperTrades(ledger,engine){
+ const display=tvPaperDisplayEngine(ledger,engine);
+ const rows=Array.isArray(ledger.history)?ledger.history:[];
+ if(engine==='V543')return rows;
+ return rows.filter(t=>!t.historicalPolicy&&(display!=='V555'||t.entryContractRevision===TV_V555_CONTRACT));
+}
+function tvPaperLedgerValid(ledger,engine){
+ return ledger&&ledger.mode==='PAPER_ONLY'&&ledger.brokerOrdersEnabled===false&&
+  (engine==='V543'?ledger.version==='v5.4.3-paper-ledger-v1.0':
+   ledger.engine==='V554'&&ledger.version==='v5.5.4-paper-ledger-v1');
+}
+function tvTradeRows(ledger,engine,now){
+ if(!tvPaperLedgerValid(ledger,engine))return [];
+ const display=tvPaperDisplayEngine(ledger,engine),cutoff=now-48*3600000;
+ const closed=tvActivePaperTrades(ledger,engine).filter(t=>
+  Number.isFinite(t.entryAt)&&Number.isFinite(t.exitAt)&&t.entryAt>0&&t.entryAt<t.exitAt&&
+  t.exitAt>=cutoff&&t.exitAt<=now&&['long','short'].includes(t.direction))
+ .map(t=>({engine,displayEngine:display,entryGeneration:display,exitGeneration:display,
+  contractRevision:t.entryContractRevision??null,n:Number(t.tradeNo)||null,
+  entryTs:t.entryAt,exitTs:t.exitAt,direction:t.direction,entryPrice:round(t.entryPrice,1),
+  exitPrice:round(t.exitPrice,1),netPnlUsd:round(t.netPnlUsd,4),feesUsd:round(t.feesUsd,4),
+  exitReason:t.exitReason||null,paper:true,activePaper:true}));
+ const pos=ledger.position;
+ if(pos&&Number.isFinite(pos.entryAt)&&pos.entryAt>0&&pos.entryAt<=now&&
+  ['long','short'].includes(pos.direction)&&(display!=='V555'||pos.contractRevision===TV_V555_CONTRACT))
+  closed.push({engine,displayEngine:display,entryGeneration:display,contractRevision:pos.contractRevision??null,
+   n:Number(ledger.completed)+1||null,entryTs:pos.entryAt,exitTs:null,direction:pos.direction,
+   entryPrice:round(pos.entryPrice,1),exitPrice:null,paper:true,activePaper:true,open:true});
+ return closed;
 }
 // Historical observed causal cross; NEVER derived from the desk screenshot.
 function lastObservedMcb3Cross(){
@@ -248,19 +257,9 @@ function lastChronologyObservation(){
   return null;
 }
 function currentPaperTrades(v543State,v554State){
-  const closed=[...latestPaperLedgerTrades(PATHS.trades554,'V554'),
-    ...latestPaperLedgerTrades(PATHS.trades543,'V543')];
-  for(const [engine,ledger] of [['V554',v554State],['V543',v543State]]){
-    if(ledger.brokerOrdersEnabled!==false||!ledger.position)continue;
-    const pos=ledger.position,entry=Number(pos.entryAt);
-    if(!Number.isFinite(entry)||entry<=0||
-       !['long','short'].includes(pos.direction))continue;
-    closed.push({engine,entryGeneration:engine==='V554'&&pos.admissionPolicyVersion==='v554-territory-ma3-v0.2'?'V555':engine,n:Number(ledger.completed)+1||null,
-      entryTs:entry,exitTs:null,direction:pos.direction,
-      entryPrice:round(pos.entryPrice,1),exitPrice:null,
-      paper:true,open:true});
-  }
-  return closed.sort((a,b)=>a.entryTs-b.entryTs).slice(-160);
+ const now=Date.now();
+ return [...tvTradeRows(v554State,'V554',now),...tvTradeRows(v543State,'V543',now)]
+  .sort((a,b)=>a.entryTs-b.entryTs).slice(-160);
 }
 
 function lastAudit(limit = 26) {
@@ -486,9 +485,9 @@ function boonoTvV554State(raw,summary){
  const marketAge=Date.now()-Number(summary.marketSourceAt||0);
  const fresh=Number.isFinite(at)&&age>=0&&age<=95000&&marketAge>=0&&marketAge<=95000;
  const completed=(raw.history||[]).filter(t=>!t.historicalPolicy);
- const generation=raw.admissionPolicyVersion==='v554-territory-ma3-v0.2'?'V555':'V554';
- const generationTrades=generation==='V555'?completed.filter(t=>t.exitAdmissionPolicyVersion===raw.admissionPolicyVersion):completed;
- return {engine:'V554',generation,generationCompleted:generationTrades.length,generationNetUsd:generationTrades.reduce((n,t)=>n+Number(t.netPnlUsd||0),0),status:fresh?'DATA_RECENT':'SOURCE_STALE',
+ const generation=raw.contractRevision==='v555-common-contract-v1'?'V555':'V554';
+ const generationTrades=generation==='V555'?completed.filter(t=>t.entryContractRevision==='v555-common-contract-v1'):completed;
+ return {engine:'V554',generation,generationCompleted:generationTrades.length,generationNetUsd:generationTrades.reduce((n,t)=>n+Number(t.netPnlUsd||0),0),generationWins:generationTrades.filter(t=>t.netPnlUsd>0).length,generationStartedAt:generation==='V555'?raw.contractRevisionActivatedAt:null,contractRevision:raw.contractRevision??null,status:fresh?'DATA_RECENT':'SOURCE_STALE',
   source:'V554_PAPER_LEDGER_READ_ONLY',brokerOrdersEnabled:false,
   asOf:at,ageMs:age,policyVersion:raw.policyVersion,
   completed:raw.newPolicyClosed||0,
