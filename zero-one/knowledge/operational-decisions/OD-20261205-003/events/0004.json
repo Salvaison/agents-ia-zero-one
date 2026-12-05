@@ -1,0 +1,8 @@
+{
+  "sequence": 4,
+  "recordedAtUtc": "2026-12-05T12:02:37+00:00",
+  "status": "TESTE",
+  "description": "Collecte OVH en staging rétablie après désactivation du cron Chrome source. Trois onglets connectés, 14 fichiers CSV/SR vérifiés, collecteurs live 3m/15m et SR frais. Supervision de fraîcheur à adapter, pas de bascule PAPER.",
+  "evidence": "zero-one/knowledge/BOONO_SYSTEMS_V556_MIGRATION_OVH_PREPARATION_2026-12-05.md ; chart-data-hashes.txt ; chart-destination-hashes.log ; source-browser-cron-disable.log",
+  "previousEventSha256": "817c64698a338249e09178a6f4bfdf2159ea9c853d042fba62b02a93321ce7cc"
+}
