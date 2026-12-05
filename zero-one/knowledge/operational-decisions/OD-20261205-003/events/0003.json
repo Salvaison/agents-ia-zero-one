@@ -1,0 +1,8 @@
+{
+  "sequence": 3,
+  "recordedAtUtc": "2026-12-05T11:48:41+00:00",
+  "status": "TESTE",
+  "description": "Phase session TV : Amsterdam déconnecté puis Chrome fermé ; OVH un seul graphique reconnecté, SR lisible. Tests multi-onglets non concluants, collecteurs non basculés.",
+  "evidence": "zero-one/knowledge/BOONO_SYSTEMS_V556_MIGRATION_OVH_PREPARATION_2026-12-05.md ; checkpoint-tv-session.log ; source-chart-stop.log",
+  "previousEventSha256": "7d03e7f0f1f717633d41208ba9e38d8f5c2edaeee99afdfd6f5d61e603c46484"
+}
