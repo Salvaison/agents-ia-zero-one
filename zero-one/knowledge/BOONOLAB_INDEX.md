@@ -169,3 +169,5 @@ Le dossier `knowledge/operational-decisions/OD-…/` contient : `01-demande-util
 ## BOONO-TV deuxième vidéo privée et éditeurs repliables (07/11)
 
 - [Sélecteur privé à deux vidéos, import local et nettoyage des panneaux](BOONO_TV_deux_videos_privees_et_interface_repliable_2026-11-07.md) — code en service pour sélectionner le média sans recharger la scène, commandes repliables, bandeau Studio supprimé ; transfert House Party encore en attente de reconnexion de Penguin ; OD-20261107-003.
+
+- [Contrôle prospectif V555/V543 — maintien, territoire interne et synchronisation V556 (05/12 18h02)](BOONOLAB_V555_PROSPECTIF_MAINTIEN_TERRITOIRE_2026-12-05_1802.md) : comparaison des 19 shadows, cas appariés Hold, #415/Inner#3, faux SHORT et reprise, désalignement raw/mémoire démontré. Recherche uniquement.
