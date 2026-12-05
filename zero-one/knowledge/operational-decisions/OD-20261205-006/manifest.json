@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "decisionId": "OD-20261205-006",
+  "title": "OVH — restaurer dimensions Chrome et accès Watch",
+  "createdAtUtc": "2026-12-05T13:51:02+00:00",
+  "authorization": "Correction des deux défauts signalés après migration",
+  "reference": "OD-20261205-005 ; 7f2868f",
+  "recordPolicy": "IMMUTABLE_ORIGINALS_ADD_EVENTS_AND_NEW_DECISION_FOR_CHANGES",
+  "files": {
+    "01-demande-utilisateur-integrale.txt": {
+      "sha256": "2d8d07cef8f6fac06981c35a9488e723dde24420936855b685a873ea901d1a02",
+      "bytes": 114
+    },
+    "02-prompt-operationnel-integral.txt": {
+      "sha256": "d14124dcaf64cab21e3edcec76288772115fba3e85f3ab430e46ced655f8dd05",
+      "bytes": 902
+    },
+    "03-origine-et-justification.md": {
+      "sha256": "8f47b1564083e46fa27d53398a52af973898c3350728e414b9577d2d2827c842",
+      "bytes": 727
+    }
+  }
+}

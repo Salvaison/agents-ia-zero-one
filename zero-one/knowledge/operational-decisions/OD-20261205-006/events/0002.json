@@ -1,0 +1,8 @@
+{
+  "sequence": 2,
+  "recordedAtUtc": "2026-12-05T13:52:46+00:00",
+  "status": "TESTE",
+  "description": "Bounds CDP 1366x743 ; 23/23 PM2 ; page Watch identique via Penguin et OVH ; préflight script OK ; authentification finale utilisateur reste ouverte",
+  "evidence": "Chrome PID intact ; Watch et noVNC HTTP200 ; script --check",
+  "previousEventSha256": "f120a332d9ee500d15e0b5a37331f2967950c00bee8b40c20fe612475bf68164"
+}
