@@ -1,0 +1,8 @@
+{
+  "sequence": 3,
+  "recordedAtUtc": "2026-12-05T09:52:51+00:00",
+  "status": "MIS_EN_SERVICE",
+  "description": "05/12 10:50:10 CET, nouveau SHADOW 5 comptes 1000 USD ; SR lecture seule ; moteurs existants inchangés",
+  "evidence": "PID2465460 ; PM2 save ; initial-summary.json ; initial-sr-summary.json",
+  "previousEventSha256": "e34346e3a453c277c4afd271dbb42640434f3bd827e096136e9e83a14b2c5881"
+}

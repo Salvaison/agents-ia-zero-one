@@ -1,0 +1,8 @@
+{
+  "sequence": 2,
+  "recordedAtUtc": "2026-12-05T09:52:51+00:00",
+  "status": "TESTE",
+  "description": "63/63 tests, quatre replays séquentiels à états initiaux identiques, résultats contrastés ; #404 et liquidation retrouvés, #401/#409 encore mauvais maintien ; SR préflight",
+  "evidence": "zero-one/data/research-briefs/v555-territory-map-20261205/ ; tests/v554/territory-map-shadow.test.js",
+  "previousEventSha256": "ddaac07ca1b6a57390ddb3f0dbaaa2b219a01992e3a33b36cc029142a919e914"
+}

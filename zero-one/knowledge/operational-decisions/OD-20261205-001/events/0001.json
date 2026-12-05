@@ -1,0 +1,8 @@
+{
+  "sequence": 1,
+  "recordedAtUtc": "2026-12-05T09:52:51+00:00",
+  "status": "IMPLEMENTE",
+  "description": "Territory Map SHADOW 5 branches : identité, territoire interne, maturité et combinaison ; carte de pivots ; observation SR visible sans impact",
+  "evidence": "zero-one/modules/v554/territory-map-shadow.js ; territory-map-runner.js ; market-cipher-sr-observer.js ; zero-one/knowledge/BOONOLAB_V555_TERRITORY_MAP_SHADOW_MARKETCIPHER_SR_2026-12-05.md",
+  "previousEventSha256": null
+}

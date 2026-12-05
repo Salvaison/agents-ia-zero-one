@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "decisionId": "OD-20261205-001",
+  "title": "V555 — Territory Map SHADOW, identité de jambe et observation MarketCipher SR",
+  "createdAtUtc": "2026-12-05T09:40:19+00:00",
+  "authorization": "Propositions de SHADOW explicitement validées et enquête Amsterdam demandée ; aucune activation de politique PAPER",
+  "reference": "b4f6f80 ; 08326da ; acaed27 ; 3840fc4 ; screenshot 05/12 09h39 CET",
+  "recordPolicy": "IMMUTABLE_ORIGINALS_ADD_EVENTS_AND_NEW_DECISION_FOR_CHANGES",
+  "files": {
+    "01-demande-utilisateur-integrale.txt": {
+      "sha256": "7bba3cf1e290878212155d6366bb00d3bde26428ea28fab0421c361540a96c5e",
+      "bytes": 1312
+    },
+    "02-prompt-operationnel-integral.txt": {
+      "sha256": "e8f1449345b0efb95a6576ef9da271c1243f36884d3384db6a7b9d9db5fdaf9c",
+      "bytes": 2697
+    },
+    "03-origine-et-justification.md": {
+      "sha256": "ca8d6b1867a5cfb18e86c49e3b2ece4cd0eecd4b60aaec4ed4b980b9d1474bf2",
+      "bytes": 1833
+    }
+  }
+}
