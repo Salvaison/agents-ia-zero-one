@@ -33,7 +33,9 @@ function classify({tabs,cdp,files,sr}){
  for(const tf of ['3','15','60','240','1D']){
   if(!files[tf]?.closed?.fresh){issues.push('CLOSED_'+tf+'_STALE');if(!action&&tf==='3')action='collecteur-3m';if(!action&&tf===other.tf)action='collecteur-tab2';}
  }
- if(!sr.fresh){issues.push('SR_UNAVAILABLE_OR_STALE');if(!action&&personal[0].tf==='15'&&personal[0].symbol==='BYBIT:BTCUSD.P'&&personal[0].sr)action='boono-market-cipher-sr';}
+ if(personal[0].symbol!=='OKX:BTCUSDT.P'){issues.push('SR_WRONG_TA_SYMBOL');}
+ else if(personal[0].tf!=='15'){issues.push('SR_WAITING_FOR_TA_15M');}
+ else if(!sr.fresh){issues.push('SR_UNAVAILABLE_OR_STALE');if(!action&&personal[0].sr)action='boono-market-cipher-sr';}
  return {status:issues.length?'DEGRADED':'HEALTHY',issues,action};
 }
 async function inspect(){
@@ -56,7 +58,7 @@ async function inspect(){
  }
  let sr={fresh:false};
  try{const x=JSON.parse(fs.readFileSync(path.join(DATA,'boonolab-market-cipher-sr-summary.json'),'utf8'));
-  sr={available:x.available===true,ageMs:now-x.observedAt,fresh:x.available===true&&now-x.observedAt>=0&&now-x.observedAt<=150000};
+  sr={available:x.available===true,ageMs:now-x.observedAt,symbol:x.symbol??null,timeframe:x.timeframe??null,reason:x.reason??null,fresh:x.available===true&&x.symbol==='OKX:BTCUSDT.P'&&x.timeframe==='15m'&&now-x.observedAt>=0&&now-x.observedAt<=150000};
  }catch{}
  return {at:now,cdp,tabs,files,sr,...classify({tabs,cdp,files,sr})};
 }

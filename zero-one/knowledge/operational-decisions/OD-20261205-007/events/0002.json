@@ -1,0 +1,8 @@
+{
+  "sequence": 2,
+  "recordedAtUtc": "2026-12-05T16:13:23+00:00",
+  "status": "TESTE",
+  "description": "109/109 tests ; TA OKX3 confirmé, MCB3/15 frais, watchdog DEGRADED SR_WAITING_FOR_TA_15M, aucun restart automatique ; SR OKX15 fixture validée, observation réelle encore ouverte",
+  "evidence": "data/research-briefs/v556-passation-20261205/final-tests.log ; compteurs et historiques V554 au05/12 17h02",
+  "previousEventSha256": "167ae3af01d29cf84efcdb424fae1b8575b07e8129fb3b6049cce76140cc9ceb"
+}

@@ -1,0 +1,8 @@
+{
+  "sequence": 3,
+  "recordedAtUtc": "2026-12-05T16:13:23+00:00",
+  "status": "MIS_EN_SERVICE",
+  "description": "Correction TA et observateur SR v0.2 en service, pas d'autorité décisionnelle. SR15 attend TA15m ; aucune modification des moteurs.",
+  "evidence": "knowledge/BOONOLAB_PASSATION_GENERATION5_V556_2026-12-05.md ; redémarrage ciblé SR ; PM2 save",
+  "previousEventSha256": "7c7e11bab0136f1d478c19d6eafdc0d79210baeae721ea8907eea9f692ca14d6"
+}

@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "decisionId": "OD-20261205-007",
+  "title": "V556 — alignement TA OKX, provenance SR et passation de recherche",
+  "createdAtUtc": "2026-12-05T16:04:17+00:00",
+  "authorization": "Correction TA et contrôle watchdog explicitement demandés ; adaptation technique SR sans impact décisionnel",
+  "reference": "OD-20261205-001 ; OD-20261205-002 ; OD-20261205-005",
+  "recordPolicy": "IMMUTABLE_ORIGINALS_ADD_EVENTS_AND_NEW_DECISION_FOR_CHANGES",
+  "files": {
+    "01-demande-utilisateur-integrale.txt": {
+      "sha256": "f8a20a3aaa226d8e731ded2b231b1e0356a868dd8503ae893a3834b82dea156c",
+      "bytes": 292
+    },
+    "02-prompt-operationnel-integral.txt": {
+      "sha256": "a38d4cf7a4d861402b4afe0e9ec672f6147d5c9e8f23b5e0d780c161366dd6e0",
+      "bytes": 1551
+    },
+    "03-origine-et-justification.md": {
+      "sha256": "9eae8e623f78c4fb7093a356fbbbb427d862bfb9a5050367d2fe040b734a4170",
+      "bytes": 690
+    }
+  }
+}

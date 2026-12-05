@@ -1,0 +1,8 @@
+{
+  "sequence": 1,
+  "recordedAtUtc": "2026-12-05T16:13:23+00:00",
+  "status": "IMPLEMENTE",
+  "description": "TA basculé OKX en conservant TF3 ; SR v0.2 valide OKX15, trace provenance et pause ; watchdog signale pause sans relance ; passation Markdown complète",
+  "evidence": "knowledge/BOONOLAB_PASSATION_GENERATION5_V556_2026-12-05.md ; modules/v554/market-cipher-sr-observer.js ; modules/platform/ovh-collection-watchdog.js",
+  "previousEventSha256": null
+}
