@@ -1,0 +1,8 @@
+{
+  "sequence": 3,
+  "recordedAtUtc": "2026-12-05T11:31:40+00:00",
+  "status": "MIS_EN_SERVICE",
+  "description": "Accès Penguin vers OVH fonctionnel. Aucun changement de mot de passe, sudo, sshd ou moteur",
+  "evidence": "Connexion authentifiée vérifiée 05/12/2026 ; installation administrative Chrome reste à effectuer",
+  "previousEventSha256": "aadc3e22018f0adf1eebf911edab01b732adf8ab25b742c1120d0846a1f2be28"
+}

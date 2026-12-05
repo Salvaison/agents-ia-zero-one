@@ -1,0 +1,8 @@
+{
+  "sequence": 1,
+  "recordedAtUtc": "2026-12-05T11:31:40+00:00",
+  "status": "IMPLEMENTE",
+  "description": "Clé publique Penguin ajoutée au compte ubuntu OVH après sauvegarde ; clé Amsterdam conservée",
+  "evidence": "Empreinte Penguin SHA256:BZIjf+C2pN04WuDkMYAftVmSs4h27s/AEMQqH2yaqmc ; permissions .ssh 700 et authorized_keys 600",
+  "previousEventSha256": null
+}

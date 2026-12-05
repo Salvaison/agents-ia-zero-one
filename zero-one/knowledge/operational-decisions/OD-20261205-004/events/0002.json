@@ -1,0 +1,8 @@
+{
+  "sequence": 2,
+  "recordedAtUtc": "2026-12-05T11:31:40+00:00",
+  "status": "TESTE",
+  "description": "Connexion SSH depuis Penguin avec authentification exclusivement par clé et contrôle strict de l'hôte",
+  "evidence": "SSH_PUBLICKEY_OK ; utilisateur ubuntu ; hostname vps-5c818df8-vps-ovh-net",
+  "previousEventSha256": "b8ec983acd27c8a1c0e48eeebf74c074c2ebe0eb8fb0f9db297f2cf0ddeb7319"
+}

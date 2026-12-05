@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "decisionId": "OD-20261205-004",
+  "title": "Autoriser la clé publique Penguin sur OVH",
+  "createdAtUtc": "2026-12-05T11:30:49+00:00",
+  "authorization": "Ajout de la seule clé publique existante de Penguin, explicitement approuvé",
+  "reference": "OD-20261205-003 ; accès SSH OVH",
+  "recordPolicy": "IMMUTABLE_ORIGINALS_ADD_EVENTS_AND_NEW_DECISION_FOR_CHANGES",
+  "files": {
+    "01-demande-utilisateur-integrale.txt": {
+      "sha256": "c111289637b0d8c7c18634d3bfc72e182f818123bc89f94f206232a9ef56819b",
+      "bytes": 10
+    },
+    "02-prompt-operationnel-integral.txt": {
+      "sha256": "fd2215c376227c4988a3c57d3a22b373080f761ab92425a60975c9172104d177",
+      "bytes": 843
+    },
+    "03-origine-et-justification.md": {
+      "sha256": "97a11497f4233a81791d0673231d54386e938d1bd0c52c5d239dc4bd327ac210",
+      "bytes": 1076
+    }
+  }
+}
