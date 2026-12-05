@@ -107,7 +107,8 @@ test('counters are covered-time denominators and reject duplicate observations',
 test('prospective observer is isolated inside the existing market observer process',()=>{
  const text=fs.readFileSync(path.join(ROOT,'modules/attention/boonolab-market-observer-runner.js'),'utf8');
  assert.ok(text.includes('practicabilityTick(x)'));
- assert.ok(text.includes('try{practicabilityTick(x);}catch(e)'));
+ assert.ok(text.includes('try{practicabilityTick(x);practicalErrors=0;}catch(e)'));
+ assert.ok(text.includes("marketClock:'BATON_RAW_NO_PAPER'"));
  assert.ok(text.includes("const practical=require('./boonolab-market-practicability-shadow')"));
  assert.equal(text.includes('pm2 start boonolab-practicability'),false);
 });

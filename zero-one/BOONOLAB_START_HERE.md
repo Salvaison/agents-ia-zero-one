@@ -1,6 +1,7 @@
 # BOONOLAB — carte d'identité et passation générale de BOONO Systems
 
 **Référence d'accueil des nouvelles discussions · 28 octobre 2026 · version 1.0.**
+**Architecture actuelle : [BOONO Systems V5.5.6](knowledge/BOONO_SYSTEMS_V556_ARCHITECTURE_AUTONOME_2026-12-05.md) — évolution de plateforme, moteurs V555 et V543 inchangés.** [Manifeste de version](BOONO_SYSTEMS_VERSION.json).
 **À lire en premier, puis :** [index thématique](knowledge/BOONOLAB_INDEX.md) → [Knowledge Base](knowledge/) → [registre des décisions et prompts intégraux](knowledge/operational-decisions/README.md).
 **Convention impérative :** *serveur = état opérationnel à l'instant du contrôle ; code = politique implémentée ; journaux = faits observés ; documents = mémoire ; propositions = hypothèses*. Une photographie datée n'est jamais un état live garanti.
 

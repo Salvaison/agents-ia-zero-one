@@ -1,0 +1,20 @@
+{
+  "platform": "BOONO Systems",
+  "platformVersion": "5.5.6",
+  "releaseType": "ARCHITECTURE_ONLY",
+  "decision": "OD-20261205-002",
+  "releasedOn": "2026-12-05",
+  "paperEngines": {
+    "primary": {"name": "V555", "contract": "v555-common-contract-v1", "service": "boono-v554-paper"},
+    "comparator": {"name": "V543", "service": "boono-v543-paper"}
+  },
+  "marketObservation": {
+    "srCollector": "boono-market-cipher-sr",
+    "trajectory": "boono-trajectory-observer",
+    "regimeAndPracticability": "boono-market-regime-shadow",
+    "versionedMarketMemory": "boono-market-memory-v556",
+    "marketContracts": ["V554", "V555"]
+  },
+  "scope": "Independent market observation and research feeds. PAPER decisions, risk, account lineage and production market computation unchanged.",
+  "reference": "knowledge/BOONO_SYSTEMS_V556_ARCHITECTURE_AUTONOME_2026-12-05.md"
+}

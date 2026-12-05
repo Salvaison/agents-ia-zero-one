@@ -100,5 +100,5 @@ function start(){
  const run=()=>{if(busy)return;busy=true;try{tick();errors=0;}catch(e){if(++errors<=5||errors%20===0)console.error('[TRAJECTORY SHADOW ONLY] '+(e.stack||e));}finally{busy=false;}};
  run();return setInterval(run,10000);
 }
-if(require.main===module){if(process.argv.includes('--check'))console.log(JSON.stringify(tick({check:true})));else throw Error('EMBEDDED_OBSERVER_ONLY');}
+if(require.main===module){if(process.argv.includes('--check'))console.log(JSON.stringify(tick({check:true})));else{console.log('[TRAJECTORY] autonomous market observation V556');start();}}
 module.exports={VERSION,FILE,parseBars,contextAt,contextsAt,loadBars,sample,step,tick,start,sortedAudit};

@@ -7,14 +7,14 @@ function market(t,price=60010,d='UP',crossAt=t-30000){
  return {version:'test',asOf:t,sourceAt:t,price,noise:10,geometry:{G:d==='UP'?5:-5,gapSide:d,k:{3:{L:d==='UP'?1:-1,G:d==='UP'?1:-1},15:{G:d==='UP'?1:-1}},tactical:{side:d},conversion:{pm3:d==='UP'?10:-10}},liveCross:{type:'CROSS15_LIVE',direction:d,sourceAt:crossAt,knownAt:crossAt,price},hypotheses:h,brokerOrdersEnabled:false,decisionImpact:false};
 }
 function common(m){return {version:C.VERSION,sourceAt:m.sourceAt,asOf:m.asOf,price:m.price,ma3:{typical3m:80},hypotheses:m.hypotheses,structure:{state:'OPEN_MARKET'},brokerOrdersEnabled:false};}
-function snapshot(m){return {version:'v5.5.4-paper-ledger-v1',contractRevision:C.VERSION,mode:'PAPER_ONLY',brokerOrdersEnabled:false,decisionImpact:false,market:{...m,status:'ACCOUNT_STATUS',reason:'ACCOUNT_REASON'},commonQualification:common(m),equityUsd:444,position:{entryPrice:999},latestDecision:{action:'ENTER_LONG'}};}
+function snapshot(m){return {version:'boonolab-market-memory-v556-v1',platformVersion:'5.5.6',mode:'MARKET_OBSERVATION_ONLY',sourceHealthy:true,brokerOrdersEnabled:false,decisionImpact:false,V555:{sourceHealthy:true,contractRevision:C.VERSION,market:{...m,status:'ACCOUNT_STATUS',reason:'ACCOUNT_REASON'},commonQualification:common(m)},equityUsd:444,position:{entryPrice:999},latestDecision:{action:'ENTER_LONG'}};}
 function tick(s,t,m,price=m?.price??60000,healthy=true){return R.advance(s,m?{market:m,common:common(m)}:null,{ts:t,quoteAt:t,price,healthy,bars:{}},[]);}
 test('whitelisted market snapshot never copies PAPER account fields and rejects wrong revision or future source',()=>{
  const m=market(t0),x=snapshot(m),a=R.marketOnly(x,t0);assert.ok(a);
  assert.equal(a.market.status,undefined);assert.equal(a.market.reason,undefined);assert.equal(a.position,undefined);assert.equal(a.equityUsd,undefined);
- assert.equal(R.marketOnly({...x,contractRevision:'old'},t0),null);
+ assert.equal(R.marketOnly({...x,V555:{...x.V555,contractRevision:'old'}},t0),null);
  assert.equal(R.marketOnly(x,t0-1),null);assert.equal(R.marketOnly(x,t0+65001),null);
- assert.equal(R.marketOnly({...x,commonQualification:{...x.commonQualification,sourceAt:t0-1}},t0),null);
+ assert.equal(R.marketOnly({...x,V555:{...x.V555,commonQualification:{...x.V555.commonQualification,sourceAt:t0-1}}},t0),null);
 });
 test('all four accounts start flat with same common admission and separate ledgers; no old source fill',()=>{
  const s=R.initial(t0);

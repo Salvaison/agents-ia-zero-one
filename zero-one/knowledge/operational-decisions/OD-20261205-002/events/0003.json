@@ -1,0 +1,8 @@
+{
+  "sequence": 3,
+  "recordedAtUtc": "2026-12-05T10:29:23+00:00",
+  "status": "MIS_EN_SERVICE",
+  "description": "05/12 11h21–11h24 CET ; 3 nouveaux services autonomes et 4 services observation redémarrés ; 13 comptes conservés ; moteurs PID inchangés",
+  "evidence": "zero-one/data/research-briefs/v556-architecture-20261205/pm2-before.json ; pm2-after.json ; verification.log ; PM2 save",
+  "previousEventSha256": "336f8ee697687bab9845df15fde58e0b74d4bf0e21dd8aa0a8afd361ce7bad0e"
+}

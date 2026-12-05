@@ -8,6 +8,7 @@ const DATA=path.resolve(__dirname,'../../data');
 const F={state:path.join(DATA,'v554-structure-shadow-state.json'),summary:path.join(DATA,'v554-structure-shadow-summary.json'),
  samples:path.join(DATA,'v554-structure-shadow-samples.ndjson'),events:path.join(DATA,'v554-structure-shadow-events.ndjson'),trades:path.join(DATA,'v554-structure-shadow-trades.ndjson')};
 const VARIANTS=['CONTROL','TERRITORY','MA3','TERRITORY_MA3'],VERSION='v554-structure-shadow-runner-v0.1';
+const V556=require('../platform/market-memory-v556');
 const cache=new Map();
 function bars(){
  const out={};
@@ -38,16 +39,16 @@ function advance(s,p,knownAt,b,m=null,trade=false,provenance='HISTORICAL_CLOSE_P
 function atomic(file,o){const t=file+'.tmp-'+process.pid;fs.writeFileSync(t,JSON.stringify(o));fs.renameSync(t,file);}
 function append(file,o){appendRotatingNdjson(file,o,{maxBytes:4*1024*1024,maxSegments:48});}
 function marketRead(){
- const x=JSON.parse(fs.readFileSync(path.join(DATA,'v554-shadow-summary.json'),'utf8'));
- if(x.mode!=='SHADOW_ONLY'||x.brokerOrdersEnabled!==false||x.decisionImpact!==false||!x.market||x.engine!=='V554')throw Error('STRUCTURE_BASE_SHADOW_UNTRUSTED');
- return {...x.market,sourceAt:x.sourceAt,asOf:x.asOf};
+ const x=JSON.parse(fs.readFileSync(V556.F.summary,'utf8'));
+ return V556.market554(x,Date.now());
 }
+
 function rawRead(at){const x=JSON.parse(fs.readFileSync(source.FILES.audit,'utf8'));return [...new Map(x.map(G.point).filter(p=>p&&p.ts<=at).map(p=>[p.ts,p])).values()].sort((a,b)=>a.ts-b.ts);}
 function bootstrap(s,rows,b,end){for(const p of rows.filter(p=>p.ts<end&&p.ts>=end-8*3600000))advance(s,p,p.ts,b,null,false,'BOOTSTRAP_CLOSE_PROXY');}
 function summary(s){
  const q=s.lastQualification;
  return {version:VERSION,mode:s.mode,brokerOrdersEnabled:false,decisionImpact:false,startedAt:s.startedAt,observations:s.observations,bootstrapObservations:s.bootstrapObservations,recoveredObservations:s.recoveredObservations,
- sourceAt:s.market.sourceAt,asOf:s.market.knownAt,qualification:q??null,
+ sourceAt:s.market.sourceAt,asOf:s.market.knownAt,marketFeed:V556.VERSION,qualification:q??null,
  accounts:Object.fromEntries(VARIANTS.map(v=>{const a=s.accounts[v];return [v,{completed:a.completed,wins:a.wins,net:a.realizedUsd,fees:a.feesUsd,equity:a.equityUsd,position:a.position?{direction:a.position.direction,entryAt:a.position.entryAt,entryPrice:a.position.entryPrice,lastNetPnlUsd:a.position.lastNetPnlUsd,mfePriceUsd:a.position.mfePriceUsd}:null,decision:a.decision?.reason}];})),
  execution:'BÂTON_30S_SAMPLED_PRICE_NO_FUNDED_ORDERS',limitations:'Closed CSV availability in replay is a proxy; no intra-sample execution or guaranteed stop fill.'};
 }

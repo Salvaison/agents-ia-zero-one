@@ -1,13 +1,14 @@
 'use strict';
 // A separate PAPER research service. Reads only market observations from the
-// V555 snapshot; no copying of account, positions, decisions or ledger data.
+// autonomous V556 market feed; no dependency on a PAPER process.
 const fs=require('node:fs'),path=require('node:path');
 const A=require('./account'),C=require('./common-contract'),H=require('./campaign-hold'),
  source=require('../v553/source'),R=require('../attention/boonolab-trajectory-shadow-runner');
 const {appendRotatingNdjson}=require('../v3lab/storage/rotating-ndjson');
 const DATA=path.resolve(__dirname,'../../data'),PREFIX='v555-campaign-hold-shadow';
 const F=Object.fromEntries(['state','summary','samples','trades','reviews'].map(k=>[k,path.join(DATA,PREFIX+'-'+k+(['state','summary'].includes(k)?'.json':'.ndjson'))]));
-const INPUT=path.join(DATA,'v554-paper-summary.json'),finite=Number.isFinite;
+const V556=require('../platform/market-memory-v556');
+const INPUT=V556.F.summary,finite=Number.isFinite;
 function initial(at){return {version:H.VERSION,generation:'V555',commonContract:C.VERSION,mode:'SHADOW_ONLY',decisionImpact:false,brokerOrdersEnabled:false,startedAt:at,
  lastAt:at,lastQuoteAt:0,lastSourceAt:0,observations:0,marketObservations:0,unhealthyObservations:0,coverageGapMs:0,latest:null,
  accounts:Object.fromEntries(H.VARIANTS.map(v=>[v,A.initial(at)])),exposureMs:Object.fromEntries(H.VARIANTS.map(v=>[v,0]))};}
@@ -15,14 +16,6 @@ function validate(s){
  if(s?.version!==H.VERSION||s.generation!=='V555'||s.commonContract!==C.VERSION||s.mode!=='SHADOW_ONLY'||s.decisionImpact!==false||s.brokerOrdersEnabled!==false||!finite(s.startedAt)||!finite(s.lastAt)||s.lastAt<s.startedAt||!finite(s.lastQuoteAt))throw Error('V555_HOLD_STATE_INVALID');
  for(const v of H.VARIANTS){A.verify(s.accounts[v]);if(!finite(s.exposureMs[v])||s.exposureMs[v]<0||s.accounts[v].startedAt!==s.startedAt)throw Error('V555_HOLD_EXPOSURE_INVALID');}
  return s;
-}
-function marketOnly(x,at){
- if(x?.version!=='v5.5.4-paper-ledger-v1'||x.contractRevision!==C.VERSION||x.mode!=='PAPER_ONLY'||x.brokerOrdersEnabled!==false||x.decisionImpact!==false)return null;
- const m=x.market,q=x.commonQualification;
- if(!m||m.brokerOrdersEnabled!==false||m.decisionImpact!==false||!q||q.version!==C.VERSION||q.brokerOrdersEnabled!==false||q.sourceAt!==m.sourceAt||
- !finite(m.asOf)||!finite(m.sourceAt)||!finite(q.asOf)||q.asOf>m.asOf||m.asOf>at||m.sourceAt>at||at-m.sourceAt>65000)return null;
- // Whitelist market data. Do not copy summary status/reason (account derived).
- return {market:{version:m.version,asOf:m.asOf,sourceAt:m.sourceAt,price:m.price,geometry:m.geometry,noise:m.noise,liveCross:m.liveCross,confirmedCross:m.confirmedCross,parentE15:m.parentE15,hypotheses:m.hypotheses,brokerOrdersEnabled:false,decisionImpact:false},common:q};
 }
 function advance(s,feed,opts,raw){
  validate(s);const {ts,quoteAt,price,healthy,bars}=opts;
@@ -48,7 +41,7 @@ function advance(s,feed,opts,raw){
 function summary(s){
  const elapsed=Math.max(1,s.lastAt-s.startedAt);
  return {version:H.VERSION,generation:'V555',commonContract:C.VERSION,mode:s.mode,decisionImpact:false,brokerOrdersEnabled:false,startedAt:s.startedAt,asOf:s.lastAt,sourceAt:s.lastSourceAt,quoteAt:s.lastQuoteAt,
- observations:s.observations,marketObservations:s.marketObservations,unhealthyObservations:s.unhealthyObservations,coverageGapMs:s.coverageGapMs,latest:s.latest,
+ observations:s.observations,marketObservations:s.marketObservations,marketFeed:V556.VERSION,unhealthyObservations:s.unhealthyObservations,coverageGapMs:s.coverageGapMs,latest:s.latest,
  accounts:Object.fromEntries(H.VARIANTS.map(v=>{const a=s.accounts[v],p=a.position;return [v,{completed:a.completed,wins:a.wins,losses:a.losses,equityUsd:a.equityUsd,realizedUsd:a.realizedUsd,feesUsd:a.feesUsd,exposurePct:Math.round(s.exposureMs[v]/elapsed*10000)/100,
  position:p?{direction:p.direction,entryAt:p.entryAt,entryPrice:p.entryPrice,lastPrice:p.lastPrice,lastNetPnlUsd:p.lastNetPnlUsd,mfePriceUsd:p.mfePriceUsd,maePriceUsd:p.maePriceUsd,defense:p.defense,legId:p.usageKey}:null,
  decision:a.decision,lastAction:a.lastAction,history:a.history.slice(-5)}];})),
@@ -58,14 +51,14 @@ function atomic(file,o){const tmp=file+'.tmp-'+process.pid;fs.writeFileSync(tmp,
 function append(file,o){appendRotatingNdjson(file,o,{maxBytes:4*1024*1024,maxSegments:48});}
 function read(file){return JSON.parse(fs.readFileSync(file,'utf8'));}
 function input(at,quoteAt){
- const f=marketOnly(read(INPUT),at);
+ const f=V556.marketOnly(read(INPUT),at);
  const x=source.load(quoteAt),b=R.loadBars();
  const raw=x.samples.filter(p=>finite(p.ts)&&finite(p.live15LbwRaw)&&finite(p.live15BwRaw)).map(p=>({ts:p.ts,G:p.live15LbwRaw-p.live15BwRaw}));
  return {feed:f,raw,bars:b,healthy:!!f&&x.healthy&&x.current?.ts===f.market.sourceAt};
 }
 function main(){
  if(process.argv.includes('--check')){
-  const at=Date.now(),f=marketOnly(read(INPUT),at);
+  const at=Date.now(),f=V556.marketOnly(read(INPUT),at);
   if(!f)throw Error('V555_HOLD_MARKET_UNAVAILABLE');
   const x=input(at,at);
   if(!x.healthy||!x.raw.length)throw Error('V555_HOLD_SOURCE_UNAVAILABLE');
@@ -107,4 +100,4 @@ function main(){
  stream.on('error',e=>console.error('[V555 HOLD PUBLIC PRICE] '+e.message));stream.start();run();setInterval(run,5000);
 }
 if(require.main===module)main();
-module.exports={F,INPUT,initial,validate,marketOnly,advance,summary};
+module.exports={F,INPUT,initial,validate,marketOnly:V556.marketOnly,advance,summary};

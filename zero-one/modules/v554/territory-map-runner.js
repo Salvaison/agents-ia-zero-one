@@ -2,11 +2,11 @@
 // One bounded, independent SHADOW service. SR is context observation only.
 const fs=require('node:fs'),path=require('node:path');
 const A=require('./account'),C=require('./common-contract'),T=require('./territory-map-shadow'),H=require('./campaign-hold-runner'),
- source=require('../v553/source'),SR=require('./market-cipher-sr-observer');
+ source=require('../v553/source');
 const {appendRotatingNdjson}=require('../v3lab/storage/rotating-ndjson');
 const DATA=path.resolve(__dirname,'../../data'),PREFIX='v555-territory-map-shadow';
-const F=Object.fromEntries(['state','summary','samples','trades','sr'].map(k=>[k,path.join(DATA,PREFIX+'-'+k+(['state','summary'].includes(k)?'.json':'.ndjson'))]));
-const SR_LATEST=path.join(DATA,'boonolab-market-cipher-sr-summary.json'),finite=Number.isFinite;
+const F=Object.fromEntries(['state','summary','samples','trades'].map(k=>[k,path.join(DATA,PREFIX+'-'+k+(['state','summary'].includes(k)?'.json':'.ndjson'))]));
+const finite=Number.isFinite;
 function initial(at){return {version:T.VERSION,generation:'V555',commonContract:C.VERSION,mode:'SHADOW_ONLY',decisionImpact:false,brokerOrdersEnabled:false,
  startedAt:at,lastAt:at,lastQuoteAt:0,lastSourceAt:0,observations:0,marketObservations:0,unhealthyObservations:0,coverageGapMs:0,latest:null,
  memory:T.initial(),accounts:Object.fromEntries(T.VARIANTS.map(v=>[v,A.initial(at)])),exposureMs:Object.fromEntries(T.VARIANTS.map(v=>[v,0]))};}
@@ -26,7 +26,7 @@ function summary(s){
  const elapsed=Math.max(1,s.lastAt-s.startedAt);
  return {version:T.VERSION,generation:'V555',mode:s.mode,commonContract:C.VERSION,decisionImpact:false,brokerOrdersEnabled:false,startedAt:s.startedAt,asOf:s.lastAt,
  sourceAt:s.lastSourceAt,quoteAt:s.lastQuoteAt,observations:s.observations,marketObservations:s.marketObservations,unhealthyObservations:s.unhealthyObservations,coverageGapMs:s.coverageGapMs,latest:s.latest,
- srObservationOnly:true,accounts:Object.fromEntries(T.VARIANTS.map(v=>{const a=s.accounts[v],p=a.position;return [v,{completed:a.completed,wins:a.wins,losses:a.losses,equityUsd:a.equityUsd,realizedUsd:a.realizedUsd,feesUsd:a.feesUsd,exposurePct:Math.round(s.exposureMs[v]/elapsed*10000)/100,
+ srObservationOnly:true,srCollector:'boono-market-cipher-sr',marketFeed:'boonolab-market-memory-v556-v1',accounts:Object.fromEntries(T.VARIANTS.map(v=>{const a=s.accounts[v],p=a.position;return [v,{completed:a.completed,wins:a.wins,losses:a.losses,equityUsd:a.equityUsd,realizedUsd:a.realizedUsd,feesUsd:a.feesUsd,exposurePct:Math.round(s.exposureMs[v]/elapsed*10000)/100,
  position:p?{direction:p.direction,entryAt:p.entryAt,entryPrice:p.entryPrice,lastNetPnlUsd:p.lastNetPnlUsd,mfePriceUsd:p.mfePriceUsd,maePriceUsd:p.maePriceUsd,usageKey:p.usageKey}:null,decision:a.decision,history:a.history.slice(-4)}];}))};
 }
 function advance(s,feed,prepared,opts){
@@ -46,23 +46,17 @@ function advance(s,feed,prepared,opts){
  s.latest={at:ts,quoteAt,price,sourceAt:m?.sourceAt??null,marketHealthy:!!ok,map:prepared?.map??null,diag:prepared?.diag??null};
  validate(s);return results;
 }
-async function main(){
+function main(){
  if(process.argv.includes('--check')){
   const at=Date.now(),f=H.marketOnly(read(H.INPUT),at),x=source.load(at);
   if(!f||!x.healthy||x.current?.ts!==f.market.sourceAt)throw Error('TMAP_PREFLIGHT_SOURCE_MISMATCH');
   const p=T.prepare(T.initial(),f.market,f.common,barsFrom(x),x.samples);
   if(!p)throw Error('TMAP_PREFLIGHT_QUALIFICATION_MISSING');
-  const sr=await SR.capture();console.log(JSON.stringify({status:'CHECK_ONLY_NO_WRITE',version:T.VERSION,sourceAt:f.market.sourceAt,variants:T.VARIANTS,rawPoints:x.samples.length,map:p.map.latest15,sr}));return;
+  console.log(JSON.stringify({status:'CHECK_ONLY_NO_WRITE',version:T.VERSION,sourceAt:f.market.sourceAt,variants:T.VARIANTS,rawPoints:x.samples.length,map:p.map.latest15,srCollector:'boono-market-cipher-sr'}));return;
  }
  const s=fs.existsSync(F.state)?validate(read(F.state)):initial(Date.now());
  if(!fs.existsSync(F.state)){atomic(F.state,s);atomic(F.summary,summary(s));}
- const stream=require('../price-stream');let busy=false,srBusy=false,lastSave=0,lastKey=null,prepared=null,preparedAt=0,errors=0;
- async function observeSR(){
-  if(srBusy)return;srBusy=true;
-  try{const x=await SR.capture();atomic(SR_LATEST,x);append(F.sr,x);}
-  catch(e){const x={version:SR.VERSION,observedAt:Date.now(),available:false,reason:String(e.message).slice(0,200),decisionImpact:false,brokerOrdersEnabled:false};atomic(SR_LATEST,x);append(F.sr,x);}
-  finally{srBusy=false;}
- }
+ const stream=require('../price-stream');let busy=false,lastSave=0,lastKey=null,prepared=null,preparedAt=0,errors=0;
  console.log('[V555 TERRITORY MAP] '+JSON.stringify({version:T.VERSION,startedAt:s.startedAt,variants:T.VARIANTS,brokerOrdersEnabled:false}));
  function run(){
   if(busy)return;busy=true;
@@ -90,7 +84,6 @@ async function main(){
   finally{busy=false;}
  }
  stream.on('error',e=>console.error('[TMAP PUBLIC PRICE] '+e.message));stream.start();run();setInterval(run,5000);
- observeSR();setInterval(observeSR,60000);
 }
-if(require.main===module)main().catch(e=>{console.error(e.stack||e);process.exitCode=1;});
-module.exports={F,SR_LATEST,initial,validate,barsFrom,advance,summary};
+if(require.main===module)main();
+module.exports={F,initial,validate,barsFrom,advance,summary};

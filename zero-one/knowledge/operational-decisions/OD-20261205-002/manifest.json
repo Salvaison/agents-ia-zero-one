@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "decisionId": "OD-20261205-002",
+  "title": "BOONO Systems V5.5.6 — autonomie de la mémoire de marché et des collecteurs",
+  "createdAtUtc": "2026-12-05T10:16:52+00:00",
+  "authorization": "Séparation des dépendances explicitement approuvée ; version plateforme proposée V5.5.6, moteurs inchangés",
+  "reference": "OD-20261205-001 ; 72d1131 ; inventaire 05/12 11h07 CET",
+  "recordPolicy": "IMMUTABLE_ORIGINALS_ADD_EVENTS_AND_NEW_DECISION_FOR_CHANGES",
+  "files": {
+    "01-demande-utilisateur-integrale.txt": {
+      "sha256": "fee409a2430c59f1c197343474e6e278e70e1b15fb23c75fbf5b40d2079f6abf",
+      "bytes": 201
+    },
+    "02-prompt-operationnel-integral.txt": {
+      "sha256": "0e52aecf52e84f3b9eb592d619a9cfb9c297d7deb7176b155dbfac51930fbb50",
+      "bytes": 3167
+    },
+    "03-origine-et-justification.md": {
+      "sha256": "e663127d4b4a83c293eca05de36cf02916bc716d097034c2403921611eee0915",
+      "bytes": 1905
+    }
+  }
+}

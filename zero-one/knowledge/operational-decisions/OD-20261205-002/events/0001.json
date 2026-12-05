@@ -1,0 +1,8 @@
+{
+  "sequence": 1,
+  "recordedAtUtc": "2026-12-05T10:29:23+00:00",
+  "status": "IMPLEMENTE",
+  "description": "V556 plateforme : SR et Trajectory autonomes ; Regime/Practicability raw ; mémoire marché indépendante V554/V555 et trois SHADOWs recâblés ; V555/V543 inchangés",
+  "evidence": "zero-one/modules/platform/market-memory-v556.js ; sr-collector.js ; zero-one/knowledge/BOONO_SYSTEMS_V556_ARCHITECTURE_AUTONOME_2026-12-05.md ; BOONO_SYSTEMS_VERSION.json",
+  "previousEventSha256": null
+}

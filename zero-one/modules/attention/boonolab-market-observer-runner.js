@@ -48,6 +48,28 @@ function inputs(){
   // V494 PAPER is retired. NEVER report frozen Elastic as a live vote.
   elasticState:elasticFresh?elastic:{}};
 }
+// Market-only clock. No PAPER read is required to classify the market.
+function trajectoryContext(){try{return json(path.join(DATA,'boonolab-trajectory-shadow-summary.json'),null);}catch{return null;}}
+function marketInputs(audit=json(FILE.audit),now=Date.now(),trajectory=null){
+ if(!Array.isArray(audit))throw Error('BOONOLAB_MARKET_SOURCE_UNAVAILABLE');
+ const recent=audit.filter(x=>Number.isFinite(x.ts)&&x.ts<=now&&Number.isFinite(x.lastPrice)&&x.lastPrice>0).sort((a,b)=>a.ts-b.ts);
+ const last=recent.at(-1),asOf=last?.ts;
+ if(!last||now-asOf>95000)throw Error('BOONOLAB_MARKET_RAW_STALE');
+ const t=trajectory;
+ const tOK=t?.available===true&&t.decisionImpact===false&&t.brokerOrdersEnabled===false&&Number.isFinite(t.sourceAt)&&t.sourceAt<=asOf&&asOf-t.sourceAt<=95000&&t.asOf<=now;
+ return {audit:recent,last,asOf,context:{parent:tOK?t.parentE15?.direction??null:null,context4h:tOK?t.contexts?.['4h']?.direction??null:null},contextSource:tOK?'TRAJECTORY_MARKET_ONLY':'UNKNOWN'};
+}
+function marketSummary(s,x,regime,paperContext=null){
+ const fresh=!!paperContext&&paperContext.analysis.asOf===s.chronicle.lastAt;
+ const base=chr.summary(s.chronicle,regime,fresh?s.position:null);
+ return {...base,asOf:x.asOf,marketSourceAt:x.asOf,marketClock:'BATON_RAW_NO_PAPER',platformVersion:'5.5.6',chronicleAsOf:s.chronicle.lastAt,
+  chronicleSource:'V543_TRANSACTION_CONTEXT',paperContextAvailable:fresh,contextSource:x.contextSource,
+  current:fresh?base.current:Object.fromEntries(base.sevenFamilies.map(f=>[f,null])),
+  startedAt:s.startedAt,observations:s.observations,
+  paperPositionEntryAt:fresh?paperContext.paper.position?.entryAt||null:null,paperCompleted:fresh?paperContext.paper.completed:null,
+  latestPaperDecision:fresh?{action:paperContext.analysis.action,reason:paperContext.analysis.reason,asOf:paperContext.analysis.asOf}:null,
+  freshAtWrite:Date.now()};
+}
 function initial(){return {version:'boonolab-observer-runner-v0.1',
   decisionImpact:false,brokerOrdersEnabled:false,lastAt:0,
   chronicle:chr.initial(),position:pos.initial(),regime:null,observations:0,
@@ -154,81 +176,57 @@ function practicabilityTick(x){
 function main(){
  if(process.argv.includes('--test-read'))return checkOnly();
  if(process.argv.includes('--replay-182'))return replay182();
- let s=json(FILE.state,null);
- if(!s)s=initial();
- if(s.version!=='boonolab-observer-runner-v0.1'||
-  s.decisionImpact!==false||s.brokerOrdersEnabled!==false||
-  s.chronicle?.version!==chr.VERSION||s.position?.version!==pos.VERSION)
+ if(process.argv.includes('--market-check')){
+  const x=marketInputs(json(FILE.audit),Date.now(),trajectoryContext());
+  console.log(JSON.stringify({status:'CHECK_ONLY_NO_WRITE',asOf:x.asOf,regime:reg.evaluate(x.audit,x.asOf,x.context).label,marketClock:'BATON_RAW_NO_PAPER'}));return;
+ }
+ let s=json(FILE.state,null)||initial();
+ if(s.version!=='boonolab-observer-runner-v0.1'||s.decisionImpact!==false||s.brokerOrdersEnabled!==false||s.chronicle?.version!==chr.VERSION||s.position?.version!==pos.VERSION)
   throw Error('BOONOLAB_OBSERVER_STATE_MIGRATION_REQUIRED_HALTED');
- console.log('[BOONOLAB MARKET SHADOW] '+JSON.stringify({
-  version:s.version,lastAt:s.lastAt,observations:s.observations,
-  decisionImpact:false,brokerOrdersEnabled:false}));
- let busy=false,errors=0;
+ console.log('[BOONOLAB MARKET SHADOW] '+JSON.stringify({platformVersion:'5.5.6',marketClock:'BATON_RAW_NO_PAPER',chronicleSource:'V543_OPTIONAL',lastAt:s.lastAt,decisionImpact:false,brokerOrdersEnabled:false}));
+ let busy=false,errors=0,practicalErrors=0,contextErrors=0,lastSummaryAt=0;
+ function chronicleTick(x){
+  if(x.asOf<=s.chronicle.lastAt)return false;
+  const regime=reg.evaluate(x.audit,x.asOf,{parent:x.analysis.readings?.structural54?.director||null,context4h:x.analysis.readings?.mcb15?.context4h||null});
+  const beforePos=pos.observe(s.position,{position:x.paper.position,audit:x.audit,asOf:x.asOf,analysis:x.analysis,regime,paperHistory:x.paper.history||[]});
+  s.position=beforePos.state;
+  const chron=chr.observe(s.chronicle,{asOf:x.asOf,price:x.last.lastPrice,analysis:x.analysis,regime,threat:s.position.current,elasticState:x.elasticState,native:x.native});
+  s.chronicle=chron.state;
+  const positionEvents=beforePos.events.map(e=>({...e,version:chr.VERSION,seq:++s.chronicle.nextSeq,id:s.chronicle.nextSeq,knownAt:e.at,sourceAt:e.at,origin:'POSITION_ATTENTION_OBSERVATION_ONLY',brokerOrdersEnabled:false,decisionImpact:false}));
+  for(const e of positionEvents){s.chronicle.lastEvents.unshift(e);s.chronicle.counts.CONTEXT=(s.chronicle.counts.CONTEXT||0)+1;}
+  s.chronicle.lastEvents=s.chronicle.lastEvents.slice(0,40);
+  for(const e of [...chron.events,...positionEvents])appendRotatingNdjson(FILE.events,e,{maxBytes:4*1024*1024,maxSegments:14});
+  return true;
+ }
  function tick(){
   if(busy)return;busy=true;
   try{
-   const x=inputs();
-   if(x.asOf<=s.lastAt)return;
-   const regime=reg.evaluate(x.audit,x.asOf,{
-    parent:x.analysis.readings?.structural54?.director||null,
-    context4h:x.analysis.readings?.mcb15?.context4h||null});
-   const beforePos=pos.observe(s.position,{
-    position:x.paper.position,audit:x.audit,asOf:x.asOf,
-    analysis:x.analysis,regime,paperHistory:x.paper.history||[]});
-   s.position=beforePos.state;
-   const chron=chr.observe(s.chronicle,{asOf:x.asOf,
-    price:x.last.lastPrice,analysis:x.analysis,regime,
-    threat:s.position.current,elasticState:x.elasticState,native:x.native});
-   s.chronicle=chron.state;
-   const positionEvents=beforePos.events.map(e=>({
-    ...e,version:chr.VERSION,seq:++s.chronicle.nextSeq,
-    id:s.chronicle.nextSeq,knownAt:e.at,sourceAt:e.at,
-    origin:'POSITION_ATTENTION_OBSERVATION_ONLY',
-    brokerOrdersEnabled:false,decisionImpact:false}));
-   for(const e of positionEvents){
-    s.chronicle.lastEvents.unshift(e);
-    s.chronicle.counts.CONTEXT=(s.chronicle.counts.CONTEXT||0)+1;
+   const x=marketInputs(json(FILE.audit),Date.now(),trajectoryContext());
+   const regime=reg.evaluate(x.audit,x.asOf,x.context);
+   let paperContext=null,chronChanged=false;
+   // Optional transaction chronicle; absence/staleness cannot veto market.
+   try{paperContext=inputs();chronChanged=chronicleTick(paperContext);contextErrors=0;}
+   catch(e){if(++contextErrors<=2||contextErrors%60===0)console.error('[V543 CONTEXT UNAVAILABLE] '+e.message);paperContext=null;}
+   const newMarket=x.asOf>(s.lastMarketAt??s.lastAt);
+   if(newMarket){
+    const threat=paperContext&&paperContext.asOf<=x.asOf?s.position.current:null;
+    appendRotatingNdjson(FILE.samples,{version:s.version,asOf:x.asOf,knownAt:Date.now(),marketClock:'BATON_RAW_NO_PAPER',platformVersion:'5.5.6',
+     price:x.last.lastPrice,regimeLabel:regime.label,intensity:regime.intensity,productivity:regime.productivity,regimeMetrics:regime.metrics?.lastHour,twoHour:regime.twoHour,
+     positionAttention:threat?.status??null,positionAttentionMetrics:threat?.valid?{adverse60sUsd:threat.adverse60sUsd,peakAt:threat.bestObservedAt,givebackFraction:threat.fractionGivenBack,hypotheticalNetUsd:threat.netIfClosedOnObservedPriceUsd}:null,
+     decisionImpact:false,brokerOrdersEnabled:false},{maxBytes:4*1024*1024,maxSegments:20});
+    s.regime=regime;s.lastAt=x.asOf;s.lastMarketAt=x.asOf;s.observations++;
    }
-   s.chronicle.lastEvents=s.chronicle.lastEvents.slice(0,40);
-   for(const e of [...chron.events,...positionEvents])
-    appendRotatingNdjson(FILE.events,e,{maxBytes:4*1024*1024,
-     maxSegments:14});
-   appendRotatingNdjson(FILE.samples,{version:s.version,asOf:x.asOf,
-    price:x.last.lastPrice,regimeLabel:regime.label,
-    intensity:regime.intensity,productivity:regime.productivity,
-    regimeMetrics:regime.metrics?.lastHour,
-    twoHour:regime.twoHour,
-    positionAttention:s.position.current?.status||'NO_POSITION',
-    positionAttentionMetrics:s.position.current?.valid?
-    {adverse60sUsd:s.position.current.adverse60sUsd,
-     peakAt:s.position.current.bestObservedAt,
-     givebackFraction:s.position.current.fractionGivenBack,
-     hypotheticalNetUsd:s.position.current.netIfClosedOnObservedPriceUsd}:null,
-    decisionImpact:false,brokerOrdersEnabled:false},
-    {maxBytes:4*1024*1024,maxSegments:20});
-   s.regime=regime;s.lastAt=x.asOf;s.observations++;
-   atomic(FILE.state,s);
-   atomic(FILE.summary,{...chr.summary(s.chronicle,regime,s.position),
-    startedAt:s.startedAt,observations:s.observations,
-    paperPositionEntryAt:x.paper.position?.entryAt||null,
-    paperCompleted:x.paper.completed,
-    latestPaperDecision:{action:x.analysis.action,reason:x.analysis.reason,
-     asOf:x.analysis.asOf},
-    freshAtWrite:Date.now()});
-   // Isolated from all legacy observer state and PM2 control.
-   try{practicabilityTick(x);}catch(e){
-    console.error('[PRACTICABILITY OBSERVATION ONLY] '+(e.stack||e));}
+   if(newMarket||chronChanged)atomic(FILE.state,s);
+   if(newMarket||chronChanged||Date.now()-lastSummaryAt>=30000){atomic(FILE.summary,marketSummary(s,x,regime,paperContext));lastSummaryAt=Date.now();}
+   // Own raw clock, independent from the transaction chronicle.
+   try{practicabilityTick(x);practicalErrors=0;}catch(e){if(++practicalErrors<=5||practicalErrors%30===0)console.error('[PRACTICABILITY OBSERVATION ONLY] '+e.message);}
    errors=0;
-  }catch(e){if(++errors<=5||errors%20===0)
-   console.error('[BOONOLAB MARKET SHADOW ERROR] '+e.stack);}
+  }catch(e){if(++errors<=5||errors%20===0)console.error('[BOONOLAB MARKET SHADOW ERROR] '+e.stack);}
   finally{busy=false;}
  }
- // Independent source clock and state. Neither PAPER state nor legacy observer
- // output is a prerequisite for the trajectory observer's individual ticks.
- try{require('./boonolab-trajectory-shadow-runner').start();}
- catch(e){console.error('[TRAJECTORY SHADOW START ONLY] '+(e.stack||e));}
+ // Trajectory has its own permanent process, not this process's timer.
  tick();setInterval(tick,10000);
 }
 if(require.main===module)main();
-module.exports={inputs,initial,checkOnly,replay182,
+module.exports={inputs,marketInputs,marketSummary,initial,checkOnly,replay182,
  practicabilityTick,cachedClosed};

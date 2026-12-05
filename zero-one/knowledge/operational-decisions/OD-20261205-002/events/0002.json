@@ -1,0 +1,8 @@
+{
+  "sequence": 2,
+  "recordedAtUtc": "2026-12-05T10:29:23+00:00",
+  "status": "TESTE",
+  "description": "97/97 tests ciblés ; parité exacte M/T/C sur même seed/observation/horloge ; préflights ; continuité comptes et 35 relevés SR SHA ; hashes code PAPER inchangés",
+  "evidence": "zero-one/data/research-briefs/v556-architecture-20261205/final-tests.log ; market-parity.log ; verification.log ; sr-migration.json ; paper-code-after.log",
+  "previousEventSha256": "9f70256f92d85f87b7e9f928039d2ebfc4f55f970d6ca2a69fa613020ee962d5"
+}
