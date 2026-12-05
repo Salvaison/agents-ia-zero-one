@@ -25,7 +25,13 @@ function rotateIfNeeded(active,incomingBytes,maxBytes,maxSegments){
   const dir=path.dirname(active),ext=path.extname(active);
   const base=path.basename(active,ext);
   const stamp=new Date().toISOString().replace(/[-:.]/g,'');
-  const rotated=path.join(dir,base+'.segment-'+stamp+'.ndjson');
+  // Multiple rotations can occur in the same millisecond on a fast host.
+  // Never overwrite an earlier segment. The suffix sorts AFTER the first
+  // segment of that timestamp, preserving the existing chronological reader.
+  let rotated=path.join(dir,base+'.segment-'+stamp+'.ndjson'),collision=0;
+  while(fs.existsSync(rotated)){
+    rotated=path.join(dir,base+'.segment-'+stamp+'_'+String(++collision).padStart(6,'0')+'.ndjson');
+  }
   fs.renameSync(active,rotated);
   pruneSegments(active,maxSegments);
   return rotated;

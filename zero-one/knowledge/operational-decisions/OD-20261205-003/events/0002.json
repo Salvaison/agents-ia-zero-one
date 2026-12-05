@@ -1,0 +1,8 @@
+{
+  "sequence": 2,
+  "recordedAtUtc": "2026-12-05T11:38:51+00:00",
+  "status": "TESTE",
+  "description": "Tests de préparation seulement : 98/98 en staging, sandbox Chrome et noVNC/CDP/tunnel vérifiés. TradingView authentifié et collecte cible encore à valider.",
+  "evidence": "348 hashes initiaux ; correction rotation ; OVH_NOVNC_TUNNEL_OK ; Chrome smoke test ; Amsterdam reste site actif",
+  "previousEventSha256": "bbcce1a3ecd0c89492da757166b31c6485e3803e00e4c1f43c71fb95e31b4b2b"
+}

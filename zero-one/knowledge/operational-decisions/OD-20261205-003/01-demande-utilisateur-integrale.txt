@@ -1,0 +1,1 @@
+Oui, nous devons opérer cette migration dés maintenant et c'est une bonne nouvelle économiquement parlant que nous puissions les réunir sur le même VPS. Plus tard quand les services seront vraiment en service il sera peut-être actuellt de les séparer à nouveau mais pendant la periode d'implémentation, c'est parfait

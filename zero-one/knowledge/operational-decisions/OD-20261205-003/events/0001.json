@@ -1,0 +1,8 @@
+{
+  "sequence": 1,
+  "recordedAtUtc": "2026-12-05T11:38:51+00:00",
+  "status": "IMPLEMENTE",
+  "description": "Phase préparatoire uniquement : transfert privé, adaptation chemins, PM2, Chrome sécurisé et bureau OVH isolé avec tunnel Penguin. Aucun moteur OVH démarré.",
+  "evidence": "BOONO_SYSTEMS_V556_MIGRATION_OVH_PREPARATION_2026-12-05.md ; 7,05 Go rsync ; 3 services utilisateur OVH actifs ; source Amsterdam intacte",
+  "previousEventSha256": null
+}

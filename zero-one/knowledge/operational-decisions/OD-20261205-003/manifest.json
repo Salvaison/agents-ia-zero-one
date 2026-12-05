@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "decisionId": "OD-20261205-003",
+  "title": "BOONO Systems V556 — migration contrôlée Amsterdam vers OVH",
+  "createdAtUtc": "2026-12-05T10:48:09+00:00",
+  "authorization": "Migration explicitement approuvée ; aucune résiliation et aucun changement de stratégie",
+  "reference": "1727897 ; OD-20261205-002 ; 480c382",
+  "recordPolicy": "IMMUTABLE_ORIGINALS_ADD_EVENTS_AND_NEW_DECISION_FOR_CHANGES",
+  "files": {
+    "01-demande-utilisateur-integrale.txt": {
+      "sha256": "a251649693a545bb032f2ae83a38a9269eca5b8e500f52db5731f7d0cd261d9e",
+      "bytes": 326
+    },
+    "02-prompt-operationnel-integral.txt": {
+      "sha256": "66d4c40f267c0f40a52b17ce924badc7975a9695a82b4e1ca4ef486cac48771a",
+      "bytes": 1978
+    },
+    "03-origine-et-justification.md": {
+      "sha256": "6749d1cf3c34591784973b29034ccb9eb5c527e9df556c1f47859456fcd53445",
+      "bytes": 1706
+    }
+  }
+}
