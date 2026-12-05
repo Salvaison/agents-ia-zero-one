@@ -1,0 +1,8 @@
+{
+  "sequence": 3,
+  "recordedAtUtc": "2026-12-05T12:44:13+00:00",
+  "status": "MIS_EN_SERVICE",
+  "description": "OVH seul site PAPER actif 05/12 ; 22/22 online à13h42, studio local, health60s, backup quotidien et offsite vérifiés. Source Amsterdam standby. Réserves notifications, boot réel et suivi48–72h.",
+  "evidence": "zero-one/knowledge/BOONO_SYSTEMS_V556_MIGRATION_OVH_FINALISATION_2026-12-05.md ; source PM2 stopped ; systemd timers ; backup VERIFIED",
+  "previousEventSha256": "a1cc1ee2e93a749d46a6ac50cc687fdf277d219909d159fc55d84e776e9e314f"
+}

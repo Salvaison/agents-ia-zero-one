@@ -2,6 +2,7 @@
 
 **Référence d'accueil des nouvelles discussions · 28 octobre 2026 · version 1.0.**
 **Architecture actuelle : [BOONO Systems V5.5.6](knowledge/BOONO_SYSTEMS_V556_ARCHITECTURE_AUTONOME_2026-12-05.md) — évolution de plateforme, moteurs V555 et V543 inchangés.** [Manifeste de version](BOONO_SYSTEMS_VERSION.json).
+**Site actif depuis le 05/12/2026 : OVH.** [Migration, accès, maintenance et sauvegardes](knowledge/BOONO_SYSTEMS_V556_MIGRATION_OVH_FINALISATION_2026-12-05.md). Amsterdam est un secours temporaire sans moteur actif ; les anciennes références de chemin sont historiques.
 **À lire en premier, puis :** [index thématique](knowledge/BOONOLAB_INDEX.md) → [Knowledge Base](knowledge/) → [registre des décisions et prompts intégraux](knowledge/operational-decisions/README.md).
 **Convention impérative :** *serveur = état opérationnel à l'instant du contrôle ; code = politique implémentée ; journaux = faits observés ; documents = mémoire ; propositions = hypothèses*. Une photographie datée n'est jamais un état live garanti.
 

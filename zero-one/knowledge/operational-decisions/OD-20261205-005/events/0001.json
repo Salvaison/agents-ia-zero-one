@@ -1,0 +1,8 @@
+{
+  "sequence": 1,
+  "recordedAtUtc": "2026-12-05T12:44:13+00:00",
+  "status": "IMPLEMENTE",
+  "description": "Bascule unique OVH, 22 services, maintenance conditionnelle et sauvegardes locale/externe ; aucun changement de stratégie",
+  "evidence": "zero-one/knowledge/BOONO_SYSTEMS_V556_MIGRATION_OVH_FINALISATION_2026-12-05.md ; frozen-state-manifest.json ; scripts/boono-ovh-backup.py ; modules/platform/ovh-collection-watchdog.js",
+  "previousEventSha256": null
+}

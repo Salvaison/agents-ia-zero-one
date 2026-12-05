@@ -2,7 +2,8 @@
 // Frozen cdf1936 V4.9.3 evaluator. Only as-of verified data, NO broker,
 // NO independent ledger and NO order execution.
 const fs=require('fs'),path=require('path');
-const BASE='/root/boono-v493-baseline/zero-one';
+const portable=path.resolve(__dirname,'../../../vendor/boono-v493-baseline/zero-one');
+const BASE=fs.existsSync(portable)?portable:'/root/boono-v493-baseline/zero-one';
 const original=require(BASE+'/modules/v4/core/engine');
 const snapshot=require(BASE+'/modules/v2/adapters/runtime-snapshot');
 const MCB=path.join(BASE,'../data/mcb-live');

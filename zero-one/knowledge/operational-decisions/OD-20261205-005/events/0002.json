@@ -1,0 +1,8 @@
+{
+  "sequence": 2,
+  "recordedAtUtc": "2026-12-05T12:44:13+00:00",
+  "status": "TESTE",
+  "description": "103/103 tests, 11 SHA états, 79 fichiers évaluateur figé, 17 comptes SHADOW continuité, accès et backup SHA/restauration ledger",
+  "evidence": "zero-one/knowledge/BOONO_SYSTEMS_V556_MIGRATION_OVH_FINALISATION_2026-12-05.md ; OVH evidence/final-preflight-tests.log ; backup manifest 20261205T123526Z",
+  "previousEventSha256": "eca3a33d7127fa9a63e6eaabe6daa92ead3517b51d2f236af794b251cd7a5261"
+}
